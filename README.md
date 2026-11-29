@@ -39,6 +39,10 @@ Part of the ecorecipes cellular-automata ecosystem: `CellularAutomataCore.jl` â†
   observed maps (Cohen's kappa, ROC AUC, figure of merit); RLE pattern I/O; Plots recipes.
 - **Calibration**: rejection approximate Bayesian computation on ensembles (`abc_rejection`), with map or
   summary-statistic distances.
+- **Likelihoods and observation models**: `ProbabilisticRule` states exact transition probabilities for
+  path-likelihood evaluation (`transition_probability`, `transition_logpdf`, `path_logpdf`); `Observation`
+  models (`Detection`, `Misclassification`, `GaussianError`) map latent states to sensor or survey plots via
+  `MapGrid` and `Footprint` (`footprint`, `coverage`, `aggregate`).
 - **Your own backends**: a small public interface (`allocate_state`, `advance!`, ...) and `update_cell`, which
   applies a rule to one cell, for backends written outside the package.
 

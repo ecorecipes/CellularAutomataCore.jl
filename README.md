@@ -77,7 +77,7 @@ using Pkg
 Pkg.add(url="https://github.com/ecorecipes/CellularAutomataCore.jl")
 ```
 
-Requires Julia ≥ 1.12.
+Requires Julia ≥ 1.13.
 
 ## Vignettes
 

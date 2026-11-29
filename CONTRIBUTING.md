@@ -16,7 +16,7 @@ julia --project -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 
 ## Style
 
-- Julia ≥ 1.12. Every dependency, including stdlibs and test-only extras, has a `[compat]` entry.
+- Julia ≥ 1.13. Every dependency, including stdlibs and test-only extras, has a `[compat]` entry.
 - Format with JuliaFormatter using the repository `.JuliaFormatter.toml` (`style = "yas"`).
 - `snake_case` for functions and variables, `CamelCase` for types, a leading underscore for internal helpers.
 - Public functions have docstrings with a signature line, a one-sentence summary, and an example where practical.
@@ -41,5 +41,5 @@ rendering is slow and depends on a Quarto installation. The `vignette-sync` job 
 
 ## Pull requests
 
-Branch from `main`, keep PRs focused, and make sure CI is green (tests on Julia 1.12 and latest,
+Branch from `main`, keep PRs focused, and make sure CI is green (tests on Julia 1.13 and latest,
 vignette sync check, docs build).

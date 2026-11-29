@@ -184,7 +184,7 @@ end
 CAC._host(::AgentsBackend, model::StandardABM) = model
 
 # reinit!: remove the mobile agents, restart ids, time and random numbers, and rerun init!.
-function CAC._restart!(model::StandardABM, prob, p, t0)
+function CAC.restart_state!(model::StandardABM, prob, p, t0)
     props = abmproperties(model)
     n = _ncells(props)
     for id in collect(allids(model))
@@ -195,7 +195,7 @@ function CAC._restart!(model::StandardABM, prob, p, t0)
     copy!(abmrng(model), Xoshiro(prob.seed))
     props.p = p
     props.t = floor(Int, t0)
-    CAC._restart!(props.work, prob, p, t0)
+    CAC.restart_state!(props.work, prob, p, t0)
     props.init! === nothing || props.init!(model)
     return nothing
 end

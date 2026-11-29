@@ -38,7 +38,7 @@ Rasters = "0.15"
 RecipesBase = "1"
 SciMLBase = "3"
 Test = "1"
-julia = "1.12"
+julia = "1.13"
 
 [extras]
 Agents = "46ada45e-f475-11e8-01d0-f70cc89e6671"

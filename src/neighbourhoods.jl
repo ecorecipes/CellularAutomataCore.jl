@@ -176,8 +176,38 @@ end
 # Halo width needed by a set of offsets: the largest absolute offset on any axis.
 _halo(o::Offsets) = maximum(I -> maximum(abs, Tuple(I)), o.offsets)
 
-# A neighbourhood that is `nothing` means "the space's default".
-_resolve(::Nothing, space) = _resolve(default_neighbourhood(space), space)
-_resolve(n::AbstractNeighbourhood, space::Lattice) = neighbourhood_offsets(n, space)
-_resolve(::GraphNeighbours, ::GraphSpace) = GraphNeighbours()
-_resolve(n::AbstractNeighbourhood, space::GraphSpace) = neighbourhood_offsets(n, space)
+"""
+    CellularAutomataCore.resolve_neighbourhood(neighbourhood, space)
+
+Resolve `neighbourhood` on `space` into the concrete representation used by
+engines: [`Offsets`](@ref) on a [`Lattice`](@ref) (via
+[`neighbourhood_offsets`](@ref)) and [`GraphNeighbours`](@ref)`()` on a
+[`GraphSpace`](@ref). Passing `nothing` resolves [`default_neighbourhood`](@ref)`(space)`.
+Raises [`IncompatibleSpaceError`](@ref) when the neighbourhood does not fit the
+space.
+"""
+function resolve_neighbourhood(::Nothing, space)
+    return resolve_neighbourhood(default_neighbourhood(space),
+                                 space)
+end
+function resolve_neighbourhood(n::AbstractNeighbourhood, space::Lattice)
+    return neighbourhood_offsets(n,
+                                 space)
+end
+resolve_neighbourhood(::GraphNeighbours, ::GraphSpace) = GraphNeighbours()
+function resolve_neighbourhood(n::AbstractNeighbourhood, space::GraphSpace)
+    return neighbourhood_offsets(n, space)
+end
+
+"""
+    CellularAutomataCore.offsets_of(resolved) -> Tuple
+
+The tuple of `CartesianIndex` neighbour offsets stored in a resolved
+neighbourhood ([`Offsets`](@ref)), or `()` for [`GraphNeighbours`](@ref).
+"""
+offsets_of(n::Offsets) = n.offsets
+offsets_of(::GraphNeighbours) = ()
+
+# Internal aliases kept for backward compatibility.
+_resolve(n, space) = resolve_neighbourhood(n, space)
+@inline _offsets_of(n) = offsets_of(n)

@@ -91,7 +91,12 @@ export AbstractBackend, ArrayBackend, ReferenceBackend, SparseBackend, GPUBacken
 export supports, GraphNeighbourStates, stored_tiles, read_cell, write_cell!
 export AgentsBackend, ArkBackend, CACell, agent_model
 # The backend interface: public but not exported, as the names are generic
-public check_problem, allocate_state, advance!, current_state, set_state!, update_cell
+public check_problem, allocate_state, advance!, current_state, set_state!, restart_state!,
+       update_cell
+# Geometry, state-buffer and stepping helpers for custom backends and extensions
+public resolve_neighbourhood, offsets_of, boundary_lookup, neighbour_states, fill_value
+public copy_state, copy_state!, convert_cell
+public is_masked, cell_context, GatedScheme, sweep_gates, gate_open, visit_order
 # Measures and plotting helpers
 export state_counts, cluster_sizes, morans_i, hexagon_vertices
 export confusion_counts, cohens_kappa, auc, figure_of_merit

@@ -43,7 +43,7 @@ function write_cell!(b::SparseBackend, st::_SparseEventState, I, v)
     return nothing
 end
 
-function _restart!(st::_SparseEventState, prob, p, t0)
+function restart_state!(st::_SparseEventState, prob, p, t0)
     empty!(st.index)
     foreach(empty!, (st.ids, st.rates, st.next, st.held, st.fired, st.heap, st.pos))
     st.stale = true

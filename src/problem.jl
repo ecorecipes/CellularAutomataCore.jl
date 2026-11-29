@@ -116,6 +116,21 @@ function Base.show(io::IO, p::CAProblem)
     return print(io, "CAProblem(", p.rule, " on ", p.space, ", tspan=", p.tspan, ")")
 end
 
+@inline is_masked(prob::CAProblem, I) = is_masked(prob.mask, I)
+
+"""
+    CellularAutomataCore.cell_context(prob::CAProblem, p, I, t, id, fields=(;)) -> CellContext
+
+Build the [`CellContext`](@ref) for cell `I` (with linear cell index `id`) at
+time `t` during a step of `prob` with parameters `p` and optional kernel-field
+values `fields`. Part of the backend interface.
+"""
+@inline function cell_context(prob::CAProblem, p, I, t::Integer, id::Integer, fields=(;))
+    return CellContext(p, I, Int(t), Int(id), prob.seed, prob.covariates, fields)
+end
+
+visit_order(prob::CAProblem, t::Integer) = visit_order(prob.space, prob.seed, t)
+
 # ------------------------------------------------------------------ solutions
 
 """
@@ -510,7 +525,7 @@ function SciMLBase.reinit!(integ::CAIntegrator, u0=integ.prob.u0;
     _check_shape(u0, integ.prob.space)
     set_state!(integ.backend, integ.state, u0)
     setfield!(integ, :t, convert(typeof(integ.t), t0))
-    _restart!(integ.state, integ.prob, integ.p, integ.t)
+    restart_state!(integ.state, integ.prob, integ.p, integ.t)
     empty!(getfield(integ, :_tstops))
     saves = getfield(integ, :_saves)
     empty!(saves)
@@ -530,7 +545,15 @@ function SciMLBase.reinit!(integ::CAIntegrator, u0=integ.prob.u0;
     return integ
 end
 
-# Restart a backend's own streams of randomness and agents, once the state is set.
+"""
+    CellularAutomataCore.restart_state!(state, prob, p, t0)
+
+Restart any extra backend state (such as event queues, inner integrators, or
+mobile agents) after [`CellularAutomataCore.set_state!`](@ref) during
+[`reinit!`](@ref). Part of the backend interface; the fallback does nothing.
+"""
+restart_state!(st, prob, p, t0) = _restart!(st, prob, p, t0)
+# Legacy fallback kept for backward compatibility.
 _restart!(st, prob, p, t0) = nothing
 
 """

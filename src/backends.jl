@@ -158,23 +158,17 @@ end
 
 # ------------------------------------------------------------------ shared per-cell helpers
 
-# Convert a rule's result to the element type(s) of the state.
-@inline _convert_cell(u::AbstractArray, v) = convert(eltype(u), v)
-@inline function _convert_cell(u::LayeredState, v::NamedTuple)
-    return map((a, x) -> convert(eltype(a), x), u, _ordered(u, v))
-end
+"""
+    CellularAutomataCore.boundary_lookup(space::Lattice{N}, K) -> (CartesianIndex{N}, Int)
 
-# The value read beyond a Constant boundary, in the layout of the state.
-@inline _fill_value(u::AbstractArray, v) = convert(eltype(u), v)
-# Layers a NamedTuple does not name read zero, as under the default Constant(0).
-@inline _fill_value(u::LayeredState, v::NamedTuple) = _convert_cell(u,
-                                                                    merge(map(_ -> 0, u),
-                                                                          v))
-@inline _fill_value(u::LayeredState, v) = map(a -> convert(eltype(a), v), u)
-
-# Map an unpadded index that may lie outside the lattice. Returns (index, d) where d is the
-# highest-numbered Constant axis the index lies beyond, or 0.
-@inline function _boundary_lookup(space::Lattice{N}, K::CartesianIndex{N}) where {N}
+Map an index `K` (a `CartesianIndex{N}` or `N`-tuple of integers, possibly
+outside `space`) according to `space`'s boundary conditions. Returns
+`(J, axis)` where `J` is the mapped index and `axis` is `0` if `K` resolves to
+an interior cell (including [`Periodic`](@ref) and [`Reflecting`](@ref) edges),
+or the highest-numbered axis on which `K` lies beyond a [`Constant`](@ref)
+boundary.
+"""
+@inline function boundary_lookup(space::Lattice{N}, K::CartesianIndex{N}) where {N}
     mapped = ntuple(d -> _map_axis(space.boundaries[d], K[d], space.dims[d]), Val(N))
     out = 0
     for d in 1:N
@@ -182,6 +176,11 @@ end
     end
     return CartesianIndex(map(first, mapped)), out
 end
+@inline function boundary_lookup(space::Lattice{N}, K::NTuple{N,Integer}) where {N}
+    return boundary_lookup(space, CartesianIndex(Int.(K)))
+end
+@inline _boundary_lookup(space::Lattice{N}, K::CartesianIndex{N}) where {N} = boundary_lookup(space,
+                                                                                              K)
 
 # The value of the Constant boundary on axis d, unrolled over the boundary tuple so the result
 # type is the cell type (needed inside GPU kernels).
@@ -190,18 +189,18 @@ end
     d == 1 && return _boundary_value(first(bs), u)
     return _constant_read(Base.tail(bs), d - 1, u)
 end
-@inline _boundary_value(b::Constant, u) = _fill_value(u, b.value)
+@inline _boundary_value(b::Constant, u) = fill_value(u, b.value)
 @inline _boundary_value(b::AbstractBoundary, u) = throw(ArgumentError("not a Constant boundary"))
 
 @inline function _boundary_read(space::Lattice, u, K)
-    J, out = _boundary_lookup(space, K)
+    J, out = boundary_lookup(space, K)
     out == 0 && return _read(u, J)
     return _constant_read(space.boundaries, out, u)
 end
 
 # The same for a padded state: `K` is unpadded, the state is offset by `shift`.
 @inline function _boundary_read_padded(space::Lattice, u, K, shift)
-    J, out = _boundary_lookup(space, K)
+    J, out = boundary_lookup(space, K)
     out == 0 && return _read(u, J + shift)
     return _constant_read(space.boundaries, out, u)
 end
@@ -222,14 +221,24 @@ Base.size(n::GraphNeighbourStates) = (length(n.idx),)
 Base.@propagate_inbounds Base.getindex(n::GraphNeighbourStates, k::Int) = _read(n.u,
                                                                                 n.idx[k])
 
-function _neighbour_states(space::GraphSpace, u, i, offs)
+"""
+    CellularAutomataCore.neighbour_states(space::Lattice, u, I, offs) -> Tuple
+    CellularAutomataCore.neighbour_states(space::GraphSpace, u, i, offs=()) -> GraphNeighbourStates
+
+The neighbour values of cell `I` in state `u` on `space`, applying boundary
+conditions on a [`Lattice`](@ref). `offs` is an [`Offsets`](@ref) object or its
+tuple of `CartesianIndex` offsets from [`CellularAutomataCore.offsets_of`](@ref).
+"""
+function neighbour_states(space::GraphSpace, u, i, offs=())
     return GraphNeighbourStates(u, space.neighbours[i])
 end
-@inline function _neighbour_states(space::Lattice, u, I, offs)
+@inline function neighbour_states(space::Lattice, u, I, offs::Offsets)
+    return neighbour_states(space, u, I, offs.offsets)
+end
+@inline function neighbour_states(space::Lattice, u, I, offs)
     return map(o -> _boundary_read(space, u, I + o), offs)
 end
-_offsets_of(n::Offsets) = n.offsets
-_offsets_of(::GraphNeighbours) = ()
+@inline _neighbour_states(space, u, I, offs) = neighbour_states(space, u, I, offs)
 
 # ------------------------------------------------------------------ plain (unpadded) states
 
@@ -327,10 +336,9 @@ function _advance_plain!(st::_PlainState, prob, ::RandomSequential, params, t)
     env = _env(prob, params, st.fieldvals)
     space = prob.space
     all_cells = vec(collect(cells(space)))
-    keys = [_uniform(prob.seed, id, t, 0xffffffff) for id in eachindex(all_cells)]
-    offs = _offsets_of(prob.neighbours)
+    offs = offsets_of(prob.neighbours)
     u = st.cur
-    for id in sortperm(keys)
+    for id in visit_order(prob, t)
         I = all_cells[id]
         _masked(env.mask, I) && continue
         ctx = _context(env, I, t, id)
@@ -380,11 +388,6 @@ end
 read_cell(::AbstractBackend, st::_PlainState, I) = _read(st.cur, I)
 function write_cell!(::AbstractBackend, st::_PlainState, I, v)
     return _write!(st.cur, I, _convert_cell(st.cur, v))
-end
-
-_copy_into!(dst::AbstractArray, src::AbstractArray) = copyto!(dst, src)
-function _copy_into!(dst::LayeredState, src::LayeredState)
-    return foreach(copyto!, values(dst), values(_ordered(dst, src)))
 end
 
 # ------------------------------------------------------------------ array backend (halo)

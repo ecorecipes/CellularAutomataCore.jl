@@ -71,7 +71,16 @@ two-dimensional periodic lattice with even side lengths.
 """
 struct Margolus <: AbstractScheme end
 
-const _GatedScheme = Union{Synchronous,Stochastic,Checkerboard}
+"""
+    CellularAutomataCore.GatedScheme
+
+Union of update schemes executed as one or more gated synchronous sweeps:
+`Union{Synchronous, Stochastic, Checkerboard}`. See
+[`CellularAutomataCore.sweep_gates`](@ref) and
+[`CellularAutomataCore.gate_open`](@ref).
+"""
+const GatedScheme = Union{Synchronous,Stochastic,Checkerboard}
+const _GatedScheme = GatedScheme
 
 # Gates: which cells update in one synchronous sweep.
 struct _AllCells end
@@ -81,16 +90,52 @@ end
 struct _Parity
     odd::Bool
 end
-@inline _gate_open(::_AllCells, ctx, I) = true
-@inline _gate_open(g::_Probability, ctx, I) = _uniform(ctx.seed, ctx.cellid, ctx.t, 0) < g.p
-@inline function _gate_open(g::_Probability{Float32}, ctx, I)
+
+"""
+    CellularAutomataCore.gate_open(gate, ctx::CellContext, I) -> Bool
+
+Whether cell `I` with context `ctx` updates during a sweep governed by `gate`
+(obtained from [`CellularAutomataCore.sweep_gates`](@ref)). For
+[`Stochastic`](@ref) this uses counter-based draw `k = 0`; for
+[`Checkerboard`](@ref) it checks the parity of the cell's coordinates.
+"""
+@inline gate_open(::_AllCells, ctx, I) = true
+@inline gate_open(g::_Probability, ctx, I) = _uniform(ctx.seed, ctx.cellid, ctx.t, 0) < g.p
+@inline function gate_open(g::_Probability{Float32}, ctx, I)
     return _uniform32(ctx.seed, ctx.cellid, ctx.t, 0) < g.p
 end
-@inline _gate_open(g::_Parity, ctx, I::CartesianIndex) = isodd(sum(Tuple(I))) == g.odd
+@inline gate_open(g::_Parity, ctx, I::CartesianIndex) = isodd(sum(Tuple(I))) == g.odd
+@inline gate_open(g::_Parity, ctx, I::Tuple) = isodd(sum(I)) == g.odd
 
-_gates(::Synchronous) = (_AllCells(),)
-_gates(s::Stochastic) = (_Probability(s.p),)
-_gates(::Checkerboard) = (_Parity(false), _Parity(true))
+"""
+    CellularAutomataCore.sweep_gates(scheme::GatedScheme) -> Tuple
+
+The tuple of sweep gates executed in order during one step of a
+[`CellularAutomataCore.GatedScheme`](@ref): one gate for [`Synchronous`](@ref)
+and [`Stochastic`](@ref), two parity half-step gates for [`Checkerboard`](@ref).
+Pass each gate to [`CellularAutomataCore.gate_open`](@ref).
+"""
+sweep_gates(::Synchronous) = (_AllCells(),)
+sweep_gates(s::Stochastic) = (_Probability(s.p),)
+sweep_gates(::Checkerboard) = (_Parity(false), _Parity(true))
+
+@inline _gate_open(g, ctx, I) = gate_open(g, ctx, I)
+_gates(s) = sweep_gates(s)
+
+"""
+    CellularAutomataCore.visit_order(space::AbstractSpace, seed::Integer, t::Integer) -> Vector{Int}
+    CellularAutomataCore.visit_order(prob::CAProblem, t::Integer) -> Vector{Int}
+
+The permutation of linear cell indices `1:length(space)` in which
+[`RandomSequential`](@ref) visits the cells at step `t` for counter-based
+`seed`. Part of the backend interface, so custom backends and rules reproduce
+[`ReferenceBackend`](@ref)'s asynchronous update order exactly.
+"""
+function visit_order(space::AbstractSpace, seed::Integer, t::Integer)
+    s = UInt64(seed)
+    keys = [_uniform(s, id, t, 0xffffffff) for id in 1:length(space)]
+    return sortperm(keys)
+end
 
 """
     BlockRule(f)

@@ -205,7 +205,7 @@ function write_cell!(::AbstractBackend, st::_EventState, I, v)
 end
 
 # Back to the initial random streams, so that reinit! replays a run exactly.
-function _restart!(st::_EventState, prob, p, t0)
+function restart_state!(st::_EventState, prob, p, t0)
     fill!(st.rates, 0.0)
     st.groups === nothing || _clear_groups!(st.groups)
     fill!(st.fired, 0)

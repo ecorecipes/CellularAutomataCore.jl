@@ -152,7 +152,7 @@ _write_host!(world, d::ArkData, I, v) = _set_cell!(world, d, _linear_index(d.spa
 CAC._host(::ArkBackend, st::ArkState) = st.world
 
 # reinit!: remove every entity that is not a cell, restart the random numbers and rerun init!.
-function CAC._restart!(st::ArkState, prob, p, t0)
+function CAC.restart_state!(st::ArkState, prob, p, t0)
     world, d = st.world, st.data
     keep = d isa GridData ? Set{Entity}() : Set(d.entities)
     doomed = Entity[]
@@ -161,7 +161,7 @@ function CAC._restart!(st::ArkState, prob, p, t0)
     end
     foreach(e -> remove_entity!(world, e), doomed)
     copy!(get_resource(world, Xoshiro), Xoshiro(prob.seed))
-    CAC._restart!(d.work, prob, p, t0)
+    CAC.restart_state!(d.work, prob, p, t0)
     d.init! === nothing || d.init!(world, p)
     return nothing
 end

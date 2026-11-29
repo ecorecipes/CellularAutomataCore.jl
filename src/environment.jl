@@ -144,8 +144,18 @@ Adapt.@adapt_structure _Env
     return CellContext(env.p, I, t, id, env.seed, env.covariates, env.fields)
 end
 
-@inline _masked(::Nothing, I) = false
-@inline _masked(mask, I) = @inbounds !mask[I]
+"""
+    CellularAutomataCore.is_masked(mask, I) -> Bool
+    CellularAutomataCore.is_masked(prob::CAProblem, I) -> Bool
+
+Whether cell `I` is masked out (and therefore skipped during updates): `false`
+when `mask === nothing`, otherwise `!mask[I]`.
+"""
+@inline is_masked(::Nothing, I) = false
+Base.@propagate_inbounds is_masked(mask::AbstractArray{Bool}, I) = !mask[I]
+Base.@propagate_inbounds is_masked(mask::AbstractArray{Bool}, I::Tuple) = !mask[CartesianIndex(I)]
+
+@inline _masked(mask, I) = @inbounds is_masked(mask, I)
 
 # Field values from the reference definition: boundary semantics on every access.
 function _compute_field_reference!(out, rf::_ResolvedField, space::Lattice, u)

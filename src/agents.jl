@@ -152,27 +152,6 @@ function _host(b::AbstractBackend, st)
     return throw(ArgumentError("agent_model needs AgentsBackend or ArkBackend, not $b"))
 end
 
-"""
-    read_cell(model, I)
-    read_cell(backend, state, I)
-
-The state of the cell at `I` (a `CartesianIndex`, a tuple such as an agent's
-`pos`, or a linear index; a vertex on a [`GraphSpace`](@ref)). The first form
-reads from the Agents.jl model or Ark.jl world of [`AgentsBackend`](@ref) or
-[`ArkBackend`](@ref), for mobile agents; the second is part of the interface
-every backend implements.
-"""
-function read_cell end
-
-"""
-    write_cell!(model, I, v)
-    write_cell!(backend, state, I, v)
-
-Set the cell at `I` to `v`, converted to the state's cell type; the forms are
-those of [`read_cell`](@ref).
-"""
-function write_cell! end
-
 supports(::_AgentBackend, ::Union{_GatedScheme,RandomSequential,Margolus,Gillespie}) = true
 
 function allocate_state(b::AgentsBackend, prob, scheme)

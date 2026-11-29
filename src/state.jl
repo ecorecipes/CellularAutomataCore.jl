@@ -3,31 +3,99 @@
 
 const LayeredState = NamedTuple{<:Any,<:Tuple{Vararg{AbstractArray}}}
 
-@inline _read(u::AbstractArray, I) = @inbounds u[I]
-@inline function _read(u::LayeredState, I)
+"""
+    read_cell(u, I)
+    read_cell(model, I)
+    read_cell(backend, state, I)
+
+The state of the cell at `I` (a `CartesianIndex`, a tuple such as an agent's
+`pos`, or a linear index; a vertex on a [`GraphSpace`](@ref)). The first form
+reads directly from a state `u` (an array or a `NamedTuple` of layer arrays),
+the second reads from the Agents.jl model or Ark.jl world of
+[`AgentsBackend`](@ref) or [`ArkBackend`](@ref) for mobile agents, and the
+third is part of the interface every backend implements.
+"""
+Base.@propagate_inbounds read_cell(u::AbstractArray, I) = u[I]
+Base.@propagate_inbounds read_cell(u::AbstractArray, I::Tuple) = u[CartesianIndex(I)]
+Base.@propagate_inbounds function read_cell(u::LayeredState, I)
     return NamedTuple{keys(u)}(_read_layers(values(u), I))
 end
+Base.@propagate_inbounds function read_cell(u::LayeredState, I::Tuple)
+    return read_cell(u, CartesianIndex(I))
+end
+
 # Unrolled over the layers: `map` over a long tuple of arrays of different element types is not
 # inferred and allocates on every cell.
-@inline _read_layers(::Tuple{}, I) = ()
-@inline _read_layers(as::Tuple, I) = ((@inbounds first(as)[I]),
-                                      _read_layers(Base.tail(as), I)...)
+Base.@propagate_inbounds _read_layers(::Tuple{}, I) = ()
+Base.@propagate_inbounds function _read_layers(as::Tuple, I)
+    return (first(as)[I], _read_layers(Base.tail(as), I)...)
+end
 
-@inline _write!(u::AbstractArray, I, v) = (@inbounds u[I] = v; nothing)
-@inline function _write!(u::LayeredState, I, v::NamedTuple)
+"""
+    write_cell!(u, I, v)
+    write_cell!(model, I, v)
+    write_cell!(backend, state, I, v)
+
+Set the cell at `I` to `v`, converted to the state's cell type; the forms are
+those of [`read_cell`](@ref). For a layered state (`NamedTuple` of arrays), the
+fields of `v` may be given in any order.
+"""
+Base.@propagate_inbounds function write_cell!(u::AbstractArray, I, v)
+    u[I] = v
+    return nothing
+end
+Base.@propagate_inbounds function write_cell!(u::AbstractArray, I::Tuple, v)
+    return write_cell!(u, CartesianIndex(I), v)
+end
+Base.@propagate_inbounds function write_cell!(u::LayeredState, I, v::NamedTuple)
     return _write_layers!(values(u), values(_ordered(u, v)), I)
 end
+Base.@propagate_inbounds function write_cell!(u::LayeredState, I::Tuple, v::NamedTuple)
+    return write_cell!(u, CartesianIndex(I), v)
+end
+
 # Unrolled over the layers: a multi-argument `foreach` over tuples of different element types
 # goes through `zip` and allocates on every cell.
-@inline _write_layers!(::Tuple{}, ::Tuple{}, I) = nothing
-@inline function _write_layers!(as::Tuple, xs::Tuple, I)
-    @inbounds first(as)[I] = first(xs)
+Base.@propagate_inbounds _write_layers!(::Tuple{}, ::Tuple{}, I) = nothing
+Base.@propagate_inbounds function _write_layers!(as::Tuple, xs::Tuple, I)
+    first(as)[I] = first(xs)
     return _write_layers!(Base.tail(as), Base.tail(xs), I)
 end
+
+@inline _read(u, I) = @inbounds read_cell(u, I)
+@inline _write!(u, I, v) = @inbounds write_cell!(u, I, v)
 
 # Reorder a cell value into the layer order of the state, so rules may build their result
 # NamedTuple in any order.
 @inline _ordered(::NamedTuple{K}, v::NamedTuple) where {K} = NamedTuple{K}(v)
+
+"""
+    CellularAutomataCore.convert_cell(u, v)
+
+Convert a cell value `v` to the element type of a single-array state `u`, or to
+a `NamedTuple` with the layer names, order and element types of a layered state
+`u`.
+"""
+@inline convert_cell(u::AbstractArray, v) = convert(eltype(u), v)
+@inline function convert_cell(u::LayeredState, v::NamedTuple)
+    return map((a, x) -> convert(eltype(a), x), u, _ordered(u, v))
+end
+@inline _convert_cell(u, v) = convert_cell(u, v)
+
+"""
+    CellularAutomataCore.fill_value(u, v)
+
+Convert a [`Constant`](@ref) boundary value `v` to the cell layout and element
+types of state `u`. On a layered state, a `NamedTuple` fills any unnamed layers
+with zero and a scalar fills every layer.
+"""
+@inline fill_value(u::AbstractArray, v) = convert(eltype(u), v)
+# Layers a NamedTuple does not name read zero, as under the default Constant(0).
+@inline function fill_value(u::LayeredState, v::NamedTuple)
+    return convert_cell(u, merge(map(_ -> 0, u), v))
+end
+@inline fill_value(u::LayeredState, v) = map(a -> convert(eltype(a), v), u)
+@inline _fill_value(u, v) = fill_value(u, v)
 
 _state_size(u::AbstractArray) = size(u)
 _state_size(u::LayeredState) = size(first(values(u)))
@@ -102,8 +170,28 @@ function _check_fill(u::LayeredState, v, space)
     return nothing
 end
 
-_copy_state(u::AbstractArray) = copy(u)
-_copy_state(u::LayeredState) = map(copy, u)
+"""
+    CellularAutomataCore.copy_state(u)
+
+Return an independent copy of state `u` (an array, or a `NamedTuple` of arrays
+copied layer by layer).
+"""
+copy_state(u::AbstractArray) = copy(u)
+copy_state(u::LayeredState) = map(copy, u)
+_copy_state(u) = copy_state(u)
+
+"""
+    CellularAutomataCore.copy_state!(dst, src) -> dst
+
+Copy state `src` into pre-allocated state buffer `dst` in place (layer by layer
+for a layered state, matching layer names regardless of order). Returns `dst`.
+"""
+copy_state!(dst::AbstractArray, src::AbstractArray) = copyto!(dst, src)
+function copy_state!(dst::LayeredState, src::LayeredState)
+    foreach(copyto!, values(dst), values(_ordered(dst, src)))
+    return dst
+end
+_copy_into!(dst, src) = copy_state!(dst, src)
 
 """
     single_seed(dims...; value=1, T=Int8)

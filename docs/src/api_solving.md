@@ -67,3 +67,15 @@ RandomSequential
 Margolus
 Gillespie
 ```
+
+## Decision-analysis interface
+
+`CAProblem` and `CASolution` implement the four simulation adapter verbs of
+`EcologicalInterfaces.jl`:
+
+```@docs
+CellularAutomataCore.EcologicalInterfaces.with_parameters(::CAProblem, ::Any)
+CellularAutomataCore.EcologicalInterfaces.apply_action(::CAProblem, ::Any)
+CellularAutomataCore.EcologicalInterfaces.simulate(::CAProblem)
+CellularAutomataCore.EcologicalInterfaces.outcome(::CAProblem, ::CASolution)
+```

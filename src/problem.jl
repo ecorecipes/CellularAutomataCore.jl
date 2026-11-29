@@ -62,7 +62,7 @@ end
 _default_space(u0) = Torus(_state_size(u0))
 
 const SOLVER_KEYWORDS = (:callback, :saveat, :save_everystep, :save_start, :save_end,
-                         :backend)
+                         :backend, :alg)
 
 function CAProblem(rule::AbstractRule, u0, tspan, p=NullParameters(); space=nothing,
                    seed::Integer=0, covariates=(;), fields=(;), mask=nothing, kwargs...)
@@ -70,6 +70,8 @@ function CAProblem(rule::AbstractRule, u0, tspan, p=NullParameters(); space=noth
         k in SOLVER_KEYWORDS ||
             throw(ArgumentError("unknown keyword $k; a problem stores the solver keywords $SOLVER_KEYWORDS"))
     end
+    haskey(kwargs, :alg) && !(kwargs[:alg] isa AbstractScheme) &&
+        throw(ArgumentError("alg must be an AbstractScheme, got $(typeof(kwargs[:alg]))"))
     space = space === nothing ? _default_space(u0) : space
     ts = _tspan(tspan)
     ts[2] >= ts[1] || throw(ArgumentError("tspan must not run backwards, got $ts"))
@@ -144,7 +146,7 @@ time ([`Gillespie`](@ref)). `sol(t)` is the state saved at time `t` and
 `sol[i]` is `sol.u[i]`; [`final_state`](@ref) and [`trajectory`](@ref) are
 conveniences.
 """
-struct CASolution{U,P,A,B,T<:Real}
+struct CASolution{U,P,A,B,T<:Real} <: SciMLBase.AbstractTimeseriesSolution{U,1,Vector{U}}
     u::Vector{U}
     t::Vector{T}
     prob::P
@@ -153,11 +155,13 @@ struct CASolution{U,P,A,B,T<:Real}
     retcode::ReturnCode.T
 end
 
+Base.IndexStyle(::Type{<:CASolution}) = IndexLinear()
 Base.length(sol::CASolution) = length(sol.u)
-Base.getindex(sol::CASolution, i) = sol.u[i]
-Base.firstindex(::CASolution) = 1
-Base.lastindex(sol::CASolution) = length(sol.u)
-Base.iterate(sol::CASolution, i=1) = i > length(sol.u) ? nothing : (sol.u[i], i + 1)
+Base.size(sol::CASolution) = (length(sol.u),)
+Base.getindex(sol::CASolution, i::Int) = sol.u[i]
+function SciMLBase.solution_slice(sol::CASolution, I)
+    return CASolution(sol.u[I], sol.t[I], sol.prob, sol.alg, sol.backend, sol.retcode)
+end
 function (sol::CASolution)(t::Real)
     i = findfirst(==(t), sol.t)
     i === nothing &&
@@ -169,6 +173,7 @@ function Base.show(io::IO, sol::CASolution)
                  isempty(sol.t) ? "[]" : "$(first(sol.t)):…:$(last(sol.t))", ", retcode ",
                  sol.retcode, " (", sol.prob.rule, ")")
 end
+Base.show(io::IO, ::MIME"text/plain", sol::CASolution) = show(io, sol)
 
 """
     final_state(sol)
@@ -407,10 +412,12 @@ both are combined, the problem's first.
 Raises [`UnsupportedCombinationError`](@ref) if the backend cannot run the
 scheme.
 """
-function CommonSolve.init(prob::CAProblem, alg::AbstractScheme=Synchronous(); seed=nothing,
-                          kwargs...)
+function CommonSolve.init(prob::CAProblem,
+                          alg::AbstractScheme=get(prob.kwargs, :alg, Synchronous());
+                          seed=nothing, kwargs...)
     seed === nothing || (prob = remake(prob; seed=seed))
-    stored = prob.kwargs
+    stored = haskey(prob.kwargs, :alg) ?
+             Base.structdiff(prob.kwargs, NamedTuple{(:alg,)}) : prob.kwargs
     if haskey(stored, :callback) && haskey(kwargs, :callback) &&
        kwargs[:callback] !== nothing
         cb = (stored.callback, kwargs[:callback])
@@ -577,7 +584,9 @@ julia> sol.t
  10
 ```
 """
-function CommonSolve.solve(prob::CAProblem, alg::AbstractScheme=Synchronous(); kwargs...)
+function CommonSolve.solve(prob::CAProblem,
+                           alg::AbstractScheme=get(prob.kwargs, :alg, Synchronous());
+                           kwargs...)
     return solve!(init(prob, alg; kwargs...))
 end
 

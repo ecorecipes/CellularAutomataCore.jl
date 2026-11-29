@@ -46,6 +46,7 @@ module CellularAutomataCore
 
 using Adapt: Adapt
 using CommonSolve: CommonSolve, init, solve, solve!, step!
+using EcologicalInterfaces: EcologicalInterfaces, NoIntervention
 using RecipesBase: RecipesBase, @recipe, @series
 using SciMLBase: SciMLBase, CallbackSet, DiscreteCallback, EnsembleDistributed,
                  EnsembleProblem,
@@ -139,5 +140,6 @@ include("calibration.jl")
 include("likelihood.jl")
 include("observation.jl")
 include("recipes.jl")
+include("interfaces.jl")
 
 end # module

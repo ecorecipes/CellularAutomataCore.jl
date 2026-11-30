@@ -146,6 +146,6 @@ p = CAProblem(majority, (opinion=rand(Int8[0, 1], 80, 80),), 30; space=Torus(80,
 plot(solve(p; save_everystep=false); c=:binary, colorbar=false, size=(380, 360))
 ```
 
-Models are the unit that `CategoricalCellularAutomata.jl` composes: products of
-models become layered states, and models sharing a state variable can be glued
-together.
+Models bundle a rule together with its named state variables, parameters and
+defaults, so the same specification can be passed directly to `CAProblem` and
+solved on any compatible update scheme and backend.

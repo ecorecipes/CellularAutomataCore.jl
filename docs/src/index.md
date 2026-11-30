@@ -1,9 +1,8 @@
 # CellularAutomataCore.jl
 
 Cellular automata with one model specification and pluggable backends: the
-Catlab-free core of the ecorecipes cellular-automata ecosystem
-(`CellularAutomataCore.jl` → `CategoricalCellularAutomata.jl` for applied
-category theory, and `CellularAutomataCore.jl` →
+core of the ecorecipes cellular-automata ecosystem (`CellularAutomataCore.jl` →
+`CellularAutomataInference.jl` for fitting, and `CellularAutomataCore.jl` →
 `EcologicalCellularAutomata.jl` for a model zoo of plant-disease and pest
 models).
 

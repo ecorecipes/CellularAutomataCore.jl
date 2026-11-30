@@ -2,7 +2,7 @@
     CellularAutomataCore
 
 Cellular automata with one model specification and pluggable backends: the
-Catlab-free core of the ecorecipes cellular-automata ecosystem.
+core of the ecorecipes cellular-automata ecosystem.
 
 The package separates *what* a cellular automaton is from *how* it runs:
 
@@ -36,9 +36,6 @@ A [`ProbabilisticRule`](@ref) states its transition probabilities, which give th
 exact likelihood of an observed path ([`path_logpdf`](@ref)); an
 [`Observation`](@ref) says what a sensor or survey reports of a state, through a
 [`Footprint`](@ref) from model cells to pixels or plots.
-
-This package depends on no category-theory library.
-`CategoricalCellularAutomata.jl` builds the categorical layer on top of it.
 
 Part of the ecorecipes cellular-automata ecosystem.
 """

@@ -40,7 +40,9 @@ end
 
     @testset "with_parameters" begin
         sir = LocalRule(VonNeumann(1); states=Int8(0):Int8(2)) do c, n, ctx
-            c == 0 && return bernoulli(ctx, 1 - (1 - ctx.p.β)^count(==(1), n), 1) ? Int8(1) : Int8(0)
+            c == 0 &&
+                return bernoulli(ctx, 1 - (1 - ctx.p.β)^count(==(1), n), 1) ? Int8(1) :
+                       Int8(0)
             c == 1 && return bernoulli(ctx, ctx.p.γ, 2) ? Int8(2) : Int8(1)
             return c
         end
@@ -58,7 +60,9 @@ end
 
         u_new = zeros(Int8, 12, 12)
         u_new[1, 1] = 1
-        p2 = EI.with_parameters(prob, (β=0.5, u0=u_new, tspan=20, covariates=(extra=zeros(12, 12),)))
+        p2 = EI.with_parameters(prob,
+                                (β=0.5, u0=u_new, tspan=20,
+                                 covariates=(extra=zeros(12, 12),)))
         @test p2.p == (β=0.5, γ=0.1)
         @test p2.u0 == u_new && prob.u0[6, 6] == 1 && prob.u0[1, 1] == 0
         @test p2.tspan == (0, 20) && prob.tspan == (0, 10)
@@ -77,7 +81,9 @@ end
 
     @testset "apply_action and CallbackSet composition" begin
         sir = LocalRule(VonNeumann(1); states=Int8(0):Int8(2)) do c, n, ctx
-            c == 0 && return bernoulli(ctx, 1 - (1 - ctx.p.β)^count(==(1), n), 1) ? Int8(1) : Int8(0)
+            c == 0 &&
+                return bernoulli(ctx, 1 - (1 - ctx.p.β)^count(==(1), n), 1) ? Int8(1) :
+                       Int8(0)
             c == 1 && return bernoulli(ctx, ctx.p.γ, 2) ? Int8(2) : Int8(1)
             return c
         end
@@ -99,8 +105,9 @@ end
         act_cb = DiscreteCallback((u, t, integ) -> t == 2, integ -> push!(hits, :action))
         mask = trues(10, 10)
         mask[1, 1] = false
-        p_nt = EI.apply_action(prob, (p=(β=0.2,), callback=act_cb, mask=mask, alg=Stochastic(0.8),
-                                      tspan=(0, 4)))
+        p_nt = EI.apply_action(prob,
+                               (p=(β=0.2,), callback=act_cb, mask=mask, alg=Stochastic(0.8),
+                                tspan=(0, 4)))
         @test p_nt.p == (β=0.2, γ=0.1)
         @test p_nt.mask == mask && prob.mask === nothing
         @test p_nt.tspan == (0, 4)
@@ -119,7 +126,9 @@ end
 
     @testset "simulate CRN reproducibility" begin
         sir = LocalRule(VonNeumann(1); states=Int8(0):Int8(2)) do c, n, ctx
-            c == 0 && return bernoulli(ctx, 1 - (1 - ctx.p.β)^count(==(1), n), 1) ? Int8(1) : Int8(0)
+            c == 0 &&
+                return bernoulli(ctx, 1 - (1 - ctx.p.β)^count(==(1), n), 1) ? Int8(1) :
+                       Int8(0)
             c == 1 && return bernoulli(ctx, ctx.p.γ, 2) ? Int8(2) : Int8(1)
             return c
         end
@@ -166,26 +175,30 @@ end
         # Bool states
         u_bool = falses(4, 4)
         u_bool[1, 1] = true
-        sol_bool = EI.simulate(CAProblem(LocalRule((c, n, ctx) -> c), u_bool, 1); rng=Xoshiro(1))
+        sol_bool = EI.simulate(CAProblem(LocalRule((c, n, ctx) -> c), u_bool, 1);
+                               rng=Xoshiro(1))
         o_bool = EI.outcome(sol_bool)
         @test o_bool == (state_0=15, state_1=1, nonzero=1, total=16)
 
         # Enum states
         u_enum = fill(_CA_S, 4, 4)
         u_enum[2, 2] = _CA_I
-        sol_enum = EI.simulate(CAProblem(LocalRule((c, n, ctx) -> c), u_enum, 1); rng=Xoshiro(1))
+        sol_enum = EI.simulate(CAProblem(LocalRule((c, n, ctx) -> c), u_enum, 1);
+                               rng=Xoshiro(1))
         o_enum = EI.outcome(sol_enum)
         @test o_enum == (_CA_S=15, _CA_I=1, _CA_R=0, total=16)
 
         # Continuous Float64 grid
         u_real = reshape(collect(1.0:16.0), 4, 4)
-        sol_real = EI.simulate(CAProblem(LocalRule((c, n, ctx) -> c), u_real, 1); rng=Xoshiro(1))
+        sol_real = EI.simulate(CAProblem(LocalRule((c, n, ctx) -> c), u_real, 1);
+                               rng=Xoshiro(1))
         o_real = EI.outcome(sol_real)
         @test o_real == (total=136.0, mean=8.5, min=1.0, max=16.0)
 
         # Layered NamedTuple state
         u_lay = (prey=fill(2.0, 3, 3), pred=fill(0.5, 3, 3), active=trues(3, 3))
-        sol_lay = EI.simulate(CAProblem(LocalRule((c, n, ctx) -> c), u_lay, 1); rng=Xoshiro(1))
+        sol_lay = EI.simulate(CAProblem(LocalRule((c, n, ctx) -> c), u_lay, 1);
+                              rng=Xoshiro(1))
         o_lay = EI.outcome(sol_lay)
         @test o_lay == (prey=18.0, pred=4.5, active=9.0)
         @test all(v -> v isa Real && isfinite(v), values(o_lay))

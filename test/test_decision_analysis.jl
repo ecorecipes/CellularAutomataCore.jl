@@ -187,7 +187,7 @@ using DecisionAnalysis: DecisionAnalysis, DecisionProblem, FunctionUtility,
         # 1D lattice + Misclassification observation study
         rule1d = LocalRule(VonNeumann(1); states=Int8(0):Int8(1)) do c, n, ctx
             c == 0 && return bernoulli(ctx, ctx.p.p_col * count(==(1), n) / 2, 1) ?
-                             Int8(1) : Int8(0)
+                   Int8(1) : Int8(0)
             return bernoulli(ctx, ctx.p.p_ext, 2) ? Int8(0) : Int8(1)
         end
         u0_1d = zeros(Int8, 16)

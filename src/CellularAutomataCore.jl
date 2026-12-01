@@ -88,6 +88,7 @@ export AbstractScheme, Synchronous, Stochastic, Checkerboard, RandomSequential, 
 export AbstractBackend, ArrayBackend, ReferenceBackend, SparseBackend, GPUBackend
 export supports, GraphNeighbourStates, stored_tiles, read_cell, write_cell!
 export AgentsBackend, ArkBackend, CACell, agent_model
+#! format: off
 # The backend interface: public but not exported, as the names are generic
 public check_problem, allocate_state, advance!, current_state, set_state!, restart_state!,
        update_cell
@@ -95,6 +96,7 @@ public check_problem, allocate_state, advance!, current_state, set_state!, resta
 public resolve_neighbourhood, offsets_of, boundary_lookup, neighbour_states, fill_value
 public copy_state, copy_state!, convert_cell
 public is_masked, cell_context, GatedScheme, sweep_gates, gate_open, visit_order
+#! format: on
 # Measures and plotting helpers
 export state_counts, cluster_sizes, morans_i, hexagon_vertices
 export confusion_counts, cohens_kappa, auc, figure_of_merit
@@ -106,6 +108,8 @@ export ProbabilisticRule, transition_probability, transition_logpdf, path_logpdf
 export MapGrid, Footprint, footprint, coverage, aggregate
 export Observation, Detection, Misclassification, GaussianError
 export observation_logpdf, simulate_observation
+# Decision-analysis extension entry points
+export ca_decision_problem, ca_observation_study
 # Exceptions: the root and the concrete types under it
 export CellularAutomataCoreError, RuleParseError, RLEParseError, StateShapeError
 export InvalidStateError, IncompatibleSpaceError, UnsupportedCombinationError
@@ -137,6 +141,7 @@ include("calibration.jl")
 include("likelihood.jl")
 include("observation.jl")
 include("recipes.jl")
+include("decision.jl")
 include("interfaces.jl")
 
 end # module

@@ -71,11 +71,17 @@ Gillespie
 ## Decision-analysis interface
 
 `CAProblem` and `CASolution` implement the four simulation adapter verbs of
-`EcologicalInterfaces.jl`:
+`EcologicalInterfaces.jl`, reseeding counter-based stochastic runs from `rng` so common
+random numbers stay aligned across actions. Loading `DecisionAnalysis.jl` activates the
+optional `CellularAutomataCoreDecisionAnalysisExt` extension, providing
+[`ca_decision_problem`](@ref) and [`ca_observation_study`](@ref) for decision problems and
+observation-based EVSI over any space or state layout.
 
 ```@docs
 CellularAutomataCore.EcologicalInterfaces.with_parameters(::CAProblem, ::Any)
 CellularAutomataCore.EcologicalInterfaces.apply_action(::CAProblem, ::Any)
 CellularAutomataCore.EcologicalInterfaces.simulate(::CAProblem)
 CellularAutomataCore.EcologicalInterfaces.outcome(::CAProblem, ::CASolution)
+ca_decision_problem
+ca_observation_study
 ```

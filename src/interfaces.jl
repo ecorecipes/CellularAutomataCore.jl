@@ -108,6 +108,13 @@ const _ACTION_SOLVER_KEYS = (:saveat, :save_everystep, :save_start, :save_end, :
 
 EcologicalInterfaces.apply_action(prob::CAProblem, ::Nothing) = prob
 EcologicalInterfaces.apply_action(prob::CAProblem, ::NoIntervention) = prob
+function EcologicalInterfaces.apply_action(prob::CAProblem,
+                                           cb::Union{DiscreteCallback,CallbackSet})
+    kw = Dict{Symbol,Any}(pairs(prob.kwargs))
+    kw[:callback] = _compose_callbacks(get(kw, :callback, nothing), cb)
+    new_kwargs = NamedTuple{Tuple(keys(kw))}(Tuple(values(kw)))
+    return remake(prob; kwargs=new_kwargs)
+end
 function EcologicalInterfaces.apply_action(prob::CAProblem, action::NamedTuple)
     isempty(action) && return prob
     p = prob.p
@@ -193,6 +200,7 @@ _known_states(r::Totalistic) = 0:(r.states - 1)
 _known_states(r::Generations) = 0:(r.states - 1)
 _known_states(r::LocalRule) = r.states
 _known_states(r::ProbabilisticRule) = r.states
+_known_states(r::EventRule) = r.states
 _known_states(::AbstractRule) = nothing
 
 _int_state_key(v::Integer) = v < 0 ? Symbol("state_neg_", abs(v)) : Symbol("state_", v)

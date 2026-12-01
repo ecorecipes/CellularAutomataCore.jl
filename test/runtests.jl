@@ -18,6 +18,7 @@ using KernelAbstractions: KernelAbstractions
     include("test_environment.jl")
     include("test_sciml.jl")
     include("test_interfaces.jl")
+    include("test_decision_analysis.jl")
     include("test_model.jl")
     include("test_events.jl")
     include("test_agents.jl")

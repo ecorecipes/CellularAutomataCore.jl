@@ -6,6 +6,7 @@ Spatial measures, map comparison, calibration, likelihoods, observation models a
 
 ```@docs
 state_counts
+zone_summary
 cluster_sizes
 morans_i
 ```

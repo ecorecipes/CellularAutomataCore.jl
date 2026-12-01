@@ -61,6 +61,117 @@ end
 
 @testset "measures" begin
     @test state_counts([:a :b; :a :a]) == Dict(:a => 3, :b => 1)
+    @test state_counts([:a :b; :a :a]; mask=nothing) == Dict(:a => 3, :b => 1)
+    @test state_counts([:a :b; :a :a]; mask=trues(2, 2)) == Dict(:a => 3, :b => 1)
+    @test state_counts([:a :b; :a :a]; mask=falses(2, 2)) == Dict{Symbol,Int}()
+    @test state_counts([:a :b; :a :a]; mask=Bool[1 0; 1 1]) == Dict(:a => 3)
+    @test state_counts([:a :b; :a :a]; mask=BitMatrix([0 1; 0 0])) == Dict(:b => 1)
+    @test_throws DimensionMismatch state_counts([:a :b; :a :a]; mask=trues(2, 3))
+    @test_throws DimensionMismatch state_counts([:a :b; :a :a]; mask=trues(4))
+
+    # Mask partition identity: complementary masks sum exactly to full state_counts
+    u_sym = [:S :I :R; :S :I :I; :R :S :S]
+    m_left = [j <= 2 for i in 1:3, j in 1:3]
+    c_full = state_counts(u_sym)
+    c_left = state_counts(u_sym; mask=m_left)
+    c_right = state_counts(u_sym; mask=.!m_left)
+    for k in keys(c_full)
+        @test get(c_left, k, 0) + get(c_right, k, 0) == c_full[k]
+    end
+
+    # zone_summary on single numeric lattice
+    u_num = Int8[1 0 1 0; 1 1 0 0; 0 0 1 1]
+    zones_int = [1 1 2 2; 1 1 2 2; 3 3 3 3]
+    zs = zone_summary(u_num, zones_int)
+    @test sort!(collect(keys(zs))) == [1, 2, 3]
+    @test zs[1].cell_count == 4 && zs[2].cell_count == 4 && zs[3].cell_count == 4
+    @test zs[1].counts == state_counts(u_num; mask=(zones_int .== 1))
+    @test zs[2].counts == state_counts(u_num; mask=(zones_int .== 2))
+    @test zs[3].counts == state_counts(u_num; mask=(zones_int .== 3))
+    @test zs[1].occupancy ≈ 0.75 && zs[1].mean ≈ 0.75
+    @test zs[2].occupancy ≈ 0.25 && zs[2].mean ≈ 0.25
+    @test zs[3].occupancy ≈ 0.5 && zs[3].mean ≈ 0.5
+    @test sum(z.cell_count for z in values(zs)) == length(u_num)
+    # Exact full-lattice partition identity
+    full_num = state_counts(u_num)
+    for st in keys(full_num)
+        @test sum(get(z.counts, st, 0) for z in values(zs)) == full_num[st]
+    end
+    for z in values(zs)
+        @test sum(values(z.fractions)) ≈ 1.0
+    end
+
+    # zone_labels as Dict, Vector, and Tuple
+    zs_dict = zone_summary(u_num, zones_int;
+                           zone_labels=Dict(1 => :lagoon, 2 => :estuary, 3 => :offshore))
+    @test zs_dict[:lagoon] == zs[1]
+    @test zs_dict[:estuary] == zs[2]
+    @test zs_dict[:offshore] == zs[3]
+    zs_vec = zone_summary(u_num, zones_int; zone_labels=[:lagoon, :estuary, :offshore])
+    @test zs_vec == zs_dict
+    zs_tup = zone_summary(u_num, zones_int; zone_labels=(:lagoon, :estuary, :offshore))
+    @test zs_tup == zs_dict
+
+    # Continuous / multi-valued numeric state distinguishes occupancy vs mean
+    u_cont = [0.0 2.0; 4.0 0.0]
+    zs_c = zone_summary(u_cont, [:top :top; :bot :bot])
+    @test zs_c[:top].occupancy ≈ 0.5 && zs_c[:top].mean ≈ 1.0
+    @test zs_c[:bot].occupancy ≈ 0.5 && zs_c[:bot].mean ≈ 2.0
+
+    # Non-numeric (Symbol) lattice
+    zones_sym = [:west :west :east; :west :east :east; :south :south :south]
+    zs_sym = zone_summary(u_sym, zones_sym)
+    @test !hasproperty(zs_sym[:west], :occupancy)
+    @test zs_sym[:west].cell_count == 3
+    for st in keys(c_full)
+        @test sum(get(z.counts, st, 0) for z in values(zs_sym)) == c_full[st]
+    end
+
+    # Trajectory: CASolution and raw Vector{<:AbstractArray}
+    u0 = zeros(Int8, 4, 4)
+    u0[1, 1] = 1
+    u0[1, 2] = 1
+    u0[2, 1] = 1
+    u0[2, 2] = 1
+    u0[3, 3] = 1
+    sol = solve(CAProblem(Life(), u0, 4))
+    z4 = [i <= 2 ? :north : :south for i in 1:4, j in 1:4]
+    zsol = zone_summary(sol, z4)
+    @test zsol[:north].t == sol.t && zsol[:south].t == sol.t
+    @test zsol[:north].cell_count == 8 && zsol[:south].cell_count == 8
+    @test length(zsol[:north].counts) == length(sol.u)
+    for ti in eachindex(sol.u)
+        sc = state_counts(sol.u[ti])
+        for st in keys(sc)
+            @test get(zsol[:north].counts[ti], st, 0) +
+                  get(zsol[:south].counts[ti], st, 0) == sc[st]
+        end
+        @test zsol[:north].counts[ti] == state_counts(sol.u[ti]; mask=(z4 .== :north))
+        @test zsol[:south].counts[ti] == state_counts(sol.u[ti]; mask=(z4 .== :south))
+    end
+
+    zvec = zone_summary(sol.u, z4)
+    @test zvec[:north].counts == zsol[:north].counts
+    @test zvec[:north].occupancy == zsol[:north].occupancy
+    @test zvec[:south].mean == zsol[:south].mean
+
+    # Non-numeric trajectory
+    sym_traj = [u_sym, reverse(u_sym; dims=1)]
+    zsym_t = zone_summary(sym_traj, zones_sym)
+    @test length(zsym_t[:west].counts) == 2
+    @test zsym_t[:west].counts[2] == state_counts(sym_traj[2]; mask=(zones_sym .== :west))
+
+    # Validation errors on zone_summary
+    @test_throws DimensionMismatch zone_summary(u_num, zeros(Int, 2, 2))
+    @test_throws DimensionMismatch zone_summary(sol, zeros(Int, 2, 2))
+    @test_throws DimensionMismatch zone_summary([u_num, zeros(Int8, 2, 2)], zones_int)
+    @test_throws ArgumentError zone_summary(u_num, zones_int; zone_labels=[:a, :b])
+    @test_throws ArgumentError zone_summary(u_num, zones_int;
+                                            zone_labels=Dict(1 => :dup, 2 => :dup))
+    layered_sol = solve(CAProblem(LocalRule((c, n, ctx) -> c),
+                                  (a=zeros(Int8, 2, 2), b=ones(Int8, 2, 2)), 1))
+    @test_throws ArgumentError zone_summary(layered_sol, ones(Int, 2, 2))
+
     u = [1 1 0 0; 0 0 0 1; 1 0 0 1]
     @test cluster_sizes(u; space=Grid(3, 4)) == [2, 2, 1]
     @test cluster_sizes(u) == [5]                    # on a torus everything joins up

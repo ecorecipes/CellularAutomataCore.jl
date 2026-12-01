@@ -1,6 +1,6 @@
 name = "CellularAutomataCore"
 uuid = "a487d8a1-ae30-4227-807a-1df2ba951c8b"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Simon Frost"]
 
 [deps]

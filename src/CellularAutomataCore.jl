@@ -98,7 +98,7 @@ public copy_state, copy_state!, convert_cell
 public is_masked, cell_context, GatedScheme, sweep_gates, gate_open, visit_order
 #! format: on
 # Measures and plotting helpers
-export state_counts, cluster_sizes, morans_i, hexagon_vertices
+export state_counts, zone_summary, cluster_sizes, morans_i, hexagon_vertices
 export confusion_counts, cohens_kappa, auc, figure_of_merit
 # Calibration
 export abc_rejection, ABCResult

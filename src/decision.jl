@@ -28,13 +28,17 @@ common random numbers (CRN) reseeding the counter-based Philox RNG per `(draw, r
 
 Needs `DecisionAnalysis.jl` (`using DecisionAnalysis`).
 """
-function ca_decision_problem(prob::CAProblem, actions, draws; utility,
-                             action_costs=nothing, replicates::Integer=1,
-                             seed::Integer=1, baseline=nothing, feasible=nothing,
-                             belief=nothing)
+function ca_decision_problem(
+        prob::CAProblem, actions, draws; utility,
+        action_costs = nothing, replicates::Integer = 1,
+        seed::Integer = 1, baseline = nothing, feasible = nothing,
+        belief = nothing
+    )
     ext = _require_da_ext(:ca_decision_problem)
-    return ext._ca_decision_problem(prob, actions, draws; utility, action_costs, replicates,
-                                    seed, baseline, feasible, belief)
+    return ext._ca_decision_problem(
+        prob, actions, draws; utility, action_costs, replicates,
+        seed, baseline, feasible, belief
+    )
 end
 
 """
@@ -58,9 +62,11 @@ Supports `DecisionAnalysis.simulate_study`, `DecisionAnalysis.study_loglikelihoo
 `ImportanceSampling` EVSI), and `DecisionAnalysis.SummaryStatistics` (for regression-based
 EVSI). Needs `DecisionAnalysis.jl` (`using DecisionAnalysis`).
 """
-function ca_observation_study(prob::CAProblem, obs::Observation; times=nothing,
-                              mask=nothing, alg=nothing, n_mc::Integer=1,
-                              mc_seed::Integer=0)
+function ca_observation_study(
+        prob::CAProblem, obs::Observation; times = nothing,
+        mask = nothing, alg = nothing, n_mc::Integer = 1,
+        mc_seed::Integer = 0
+    )
     ext = _require_da_ext(:ca_observation_study)
     return ext._ca_observation_study(prob, obs; times, mask, alg, n_mc, mc_seed)
 end

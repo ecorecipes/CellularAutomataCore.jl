@@ -5,9 +5,9 @@
 # it, drawing its waiting times from the same counter-based streams as the dense engine, so a run
 # equals the ArrayBackend's run event for event.
 
-mutable struct _SparseEventState{S<:_SparseState,P,N}
+mutable struct _SparseEventState{S <: _SparseState, P, N}
     tiles::S
-    index::Dict{Int,Int}     # cell id -> clock
+    index::Dict{Int, Int}     # cell id -> clock
     ids::Vector{Int}         # clock -> cell id
     rates::Vector{Float64}
     next::Vector{Float64}
@@ -18,16 +18,18 @@ mutable struct _SparseEventState{S<:_SparseState,P,N}
     stale::Bool
     p::P
     slot::Int
-    cart::CartesianIndices{N,NTuple{N,Base.OneTo{Int}}}
-    lin::LinearIndices{N,NTuple{N,Base.OneTo{Int}}}
+    cart::CartesianIndices{N, NTuple{N, Base.OneTo{Int}}}
+    lin::LinearIndices{N, NTuple{N, Base.OneTo{Int}}}
 end
 
 function allocate_state(b::SparseBackend, prob, alg::Gillespie)
     tiles = allocate_state(b, prob, Synchronous())
     dims = size(prob.space)
-    return _SparseEventState(tiles, Dict{Int,Int}(), Int[], Float64[], Float64[], Float64[],
-                             Int[], Int[], Int[], true, prob.p, 0, CartesianIndices(dims),
-                             LinearIndices(dims))
+    return _SparseEventState(
+        tiles, Dict{Int, Int}(), Int[], Float64[], Float64[], Float64[],
+        Int[], Int[], Int[], true, prob.p, 0, CartesianIndices(dims),
+        LinearIndices(dims)
+    )
 end
 
 current_state(b::SparseBackend, st::_SparseEventState) = current_state(b, st.tiles)
@@ -153,8 +155,10 @@ function _fire!(st::_SparseEventState, prob, p, k, t)
     cell = _sparse_read(st.tiles, space, I)
     trs = prob.rule.f(cell, nbrs, _context(env, I, st.slot, id))
     u = _uniform_hi(prob.seed, id, st.fired[k])
-    write_cell!(SparseBackend(st.tiles.background), st.tiles, I,
-                _pick(trs, u * _total_rate(trs), cell))
+    write_cell!(
+        SparseBackend(st.tiles.background), st.tiles, I,
+        _pick(trs, u * _total_rate(trs), cell)
+    )
     st.fired[k] += 1
     st.rates[k] = 0.0
     st.held[k] = _exponential(_uniform(prob.seed, id, st.fired[k], 0))

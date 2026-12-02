@@ -91,12 +91,14 @@ A regular `N`-dimensional lattice of `prod(dims)` cells with geometry `G`
 on it is an `Array` of size `dims`, or a `NamedTuple` of such arrays (one per
 layer). Build one with [`Torus`](@ref), [`Grid`](@ref) or [`HexGrid`](@ref).
 """
-struct Lattice{N,G<:AbstractGeometry,B<:Tuple} <: AbstractSpace
-    dims::NTuple{N,Int}
+struct Lattice{N, G <: AbstractGeometry, B <: Tuple} <: AbstractSpace
+    dims::NTuple{N, Int}
     boundaries::B
     geometry::G
-    function Lattice(dims::NTuple{N,Int}, boundaries::Tuple,
-                     geometry::AbstractGeometry) where {N}
+    function Lattice(
+            dims::NTuple{N, Int}, boundaries::Tuple,
+            geometry::AbstractGeometry
+        ) where {N}
         all(>(0), dims) ||
             throw(ArgumentError("lattice dimensions must be positive, got $dims"))
         length(boundaries) == N ||
@@ -105,7 +107,7 @@ struct Lattice{N,G<:AbstractGeometry,B<:Tuple} <: AbstractSpace
             throw(ArgumentError("boundaries must be AbstractBoundary values"))
         geometry isa Hex && N != 2 &&
             throw(ArgumentError("a hexagonal lattice is two-dimensional, got $N dimensions"))
-        return new{N,typeof(geometry),typeof(boundaries)}(dims, boundaries, geometry)
+        return new{N, typeof(geometry), typeof(boundaries)}(dims, boundaries, geometry)
     end
 end
 
@@ -137,8 +139,8 @@ A square lattice with edges. `boundary` is one [`AbstractBoundary`](@ref) for
 every axis or a tuple with one per axis; `Grid(64, 64; boundary=(Periodic(),
 Constant(0)))` is a cylinder.
 """
-Grid(dims::Integer...; boundary=Constant(0)) = Grid(Tuple(dims); boundary)
-function Grid(dims::Tuple; boundary=Constant(0))
+Grid(dims::Integer...; boundary = Constant(0)) = Grid(Tuple(dims); boundary)
+function Grid(dims::Tuple; boundary = Constant(0))
     return Lattice(Int.(dims), _boundaries(boundary, length(dims)), Square())
 end
 
@@ -148,7 +150,7 @@ end
 A two-dimensional lattice of hexagonal cells in axial coordinates (see
 [`Hex`](@ref)): a parallelogram of `nq × nr` cells, periodic by default.
 """
-function HexGrid(nq::Integer, nr::Integer; boundary=Periodic())
+function HexGrid(nq::Integer, nr::Integer; boundary = Periodic())
     return Lattice((Int(nq), Int(nr)), _boundaries(boundary, 2), Hex())
 end
 
@@ -178,14 +180,14 @@ The cell geometry, [`Square`](@ref) or [`Hex`](@ref).
 """
 geometry(s::Lattice) = s.geometry
 
-function Base.show(io::IO, s::Lattice{N,Square}) where {N}
-    if all(b -> b isa Periodic, s.boundaries)
+function Base.show(io::IO, s::Lattice{N, Square}) where {N}
+    return if all(b -> b isa Periodic, s.boundaries)
         print(io, "Torus(", s.dims, ")")
     else
         print(io, "Grid(", s.dims, "; boundary=", s.boundaries, ")")
     end
 end
-function Base.show(io::IO, s::Lattice{2,Hex})
+function Base.show(io::IO, s::Lattice{2, Hex})
     return print(io, "HexGrid(", s.dims, "; boundary=", s.boundaries, ")")
 end
 
@@ -220,7 +222,7 @@ struct GraphSpace <: AbstractSpace
     end
 end
 
-function GraphSpace(n::Integer, edges; directed::Bool=false)
+function GraphSpace(n::Integer, edges; directed::Bool = false)
     ns = [Int[] for _ in 1:n]
     for (i, j) in edges
         (1 <= i <= n && 1 <= j <= n) || throw(ArgumentError("edge ($i, $j) outside 1:$n"))

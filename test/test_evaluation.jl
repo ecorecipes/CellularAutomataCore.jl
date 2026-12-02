@@ -2,7 +2,7 @@
 @testset "evaluation" begin
     p = Bool[1 1 0; 0 1 0]
     o = Bool[1 0 0; 1 1 0]
-    @test confusion_counts(p, o) == (tp=2, fp=1, fn=1, tn=2)
+    @test confusion_counts(p, o) == (tp = 2, fp = 1, fn = 1, tn = 2)
     @test_throws ArgumentError confusion_counts(p, trues(3, 2))
 
     @test cohens_kappa([:a :b; :b :a], [:a :b; :b :a]) == 1.0
@@ -18,8 +18,10 @@
     @test auc([0.5, 0.5, 0.5, 0.5], [true, false, true, false]) == 0.5
     # one discordant pair out of four: 0.75
     @test auc([0.9, 0.2, 0.5, 0.1], [true, true, false, false]) == 0.75
-    @test auc(reshape([0.9, 0.2, 0.5, 0.1], 2, 2),
-              reshape([true, true, false, false], 2, 2)) == 0.75
+    @test auc(
+        reshape([0.9, 0.2, 0.5, 0.1], 2, 2),
+        reshape([true, true, false, false], 2, 2)
+    ) == 0.75
     @test_throws ArgumentError auc([0.1, 0.2], [true, true])
 
     init = [0 0 0 0]

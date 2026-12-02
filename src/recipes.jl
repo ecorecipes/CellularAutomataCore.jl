@@ -12,19 +12,21 @@ _layer(u::AbstractArray, ::Nothing) = u
 _layer(u::LayeredState, ::Nothing) = first(values(u))
 _layer(u::LayeredState, k::Symbol) = getfield(u, k)
 
-@recipe function f(space::Lattice{1}, u::AbstractVector; layer=nothing)
+@recipe function f(space::Lattice{1}, u::AbstractVector)
+    layer = pop!(plotattributes, :layer, nothing)
     seriestype := :heatmap
     yticks := false
     xlabel --> "cell"
     return 1:length(u), [1], reshape(_layer(u, layer), 1, :)
 end
 
-@recipe function f(space::Lattice{1}, u::LayeredState; layer=nothing)
+@recipe function f(space::Lattice{1}, u::LayeredState)
+    layer = pop!(plotattributes, :layer, nothing)
     return space, _layer(u, layer)
 end
 
-@recipe function f(space::Lattice{2,Square}, u::Union{AbstractMatrix,LayeredState};
-                   layer=nothing)
+@recipe function f(space::Lattice{2, Square}, u::Union{AbstractMatrix, LayeredState})
+    layer = pop!(plotattributes, :layer, nothing)
     z = _layer(u, layer)
     seriestype := :heatmap
     aspect_ratio --> :equal
@@ -48,8 +50,8 @@ function hexagon_vertices(q::Integer, r::Integer)
     return [cx + cos(a) for a in angles], [cy + sin(a) for a in angles]
 end
 
-@recipe function f(space::Lattice{2,Hex}, u::Union{AbstractMatrix,LayeredState};
-                   layer=nothing)
+@recipe function f(space::Lattice{2, Hex}, u::Union{AbstractMatrix, LayeredState})
+    layer = pop!(plotattributes, :layer, nothing)
     z = _layer(u, layer)
     xs, ys = Float64[], Float64[]
     for I in CartesianIndices(z)
@@ -69,7 +71,9 @@ end
 end
 
 # The @recipe macro does not support an early `return`, so both cases end in one if/else.
-@recipe function f(sol::CASolution; snapshot=nothing, layer=nothing)
+@recipe function f(sol::CASolution)
+    snapshot = pop!(plotattributes, :snapshot, nothing)
+    layer = pop!(plotattributes, :layer, nothing)
     space = sol.prob.space
     if space isa Lattice{1} && snapshot === nothing
         z = stack(_layer(u, layer) for u in sol.u)

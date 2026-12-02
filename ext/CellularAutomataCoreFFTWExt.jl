@@ -9,7 +9,7 @@ using FFTW: irfft, plan_rfft
 
 const CAC = CellularAutomataCore
 
-struct _FFTCache{P,K}
+struct _FFTCache{P, K}
     plan::P
     kernel_fft::K
 end
@@ -23,8 +23,10 @@ function CAC._fft_cache(rf::_ResolvedField, dims::Tuple)
     return _FFTCache(plan, conj.(plan * kpad))
 end
 
-function CAC._compute_field_fft!(out::AbstractArray{<:AbstractFloat}, rf::_ResolvedField,
-                                 src::Array{<:AbstractFloat}, cache::_FFTCache)
+function CAC._compute_field_fft!(
+        out::AbstractArray{<:AbstractFloat}, rf::_ResolvedField,
+        src::Array{<:AbstractFloat}, cache::_FFTCache
+    )
     out .= irfft((cache.plan * src) .* cache.kernel_fft, size(src, 1))
     return out
 end

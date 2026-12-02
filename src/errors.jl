@@ -72,9 +72,11 @@ struct StateShapeError <: CellularAutomataCoreError
 end
 
 function Base.showerror(io::IO, e::StateShapeError)
-    return print(io, "StateShapeError: ", e.what, " has size ", e.got,
-                 " but the space has size ",
-                 e.expected)
+    return print(
+        io, "StateShapeError: ", e.what, " has size ", e.got,
+        " but the space has size ",
+        e.expected
+    )
 end
 
 """
@@ -93,8 +95,10 @@ struct InvalidStateError <: CellularAutomataCoreError
 end
 
 function Base.showerror(io::IO, e::InvalidStateError)
-    return print(io, "InvalidStateError in ", e.rule, ": cell ", e.index, " has value ",
-                 repr(e.value), "; ", e.msg)
+    return print(
+        io, "InvalidStateError in ", e.rule, ": cell ", e.index, " has value ",
+        repr(e.value), "; ", e.msg
+    )
 end
 
 """
@@ -127,8 +131,10 @@ struct UnsupportedCombinationError <: CellularAutomataCoreError
 end
 
 function Base.showerror(io::IO, e::UnsupportedCombinationError)
-    return print(io, "UnsupportedCombinationError: backend ", e.backend,
-                 " does not support the update scheme ", e.scheme)
+    return print(
+        io, "UnsupportedCombinationError: backend ", e.backend,
+        " does not support the update scheme ", e.scheme
+    )
 end
 
 """

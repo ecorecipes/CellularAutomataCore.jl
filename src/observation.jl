@@ -17,10 +17,10 @@ lattice's `dims` is cell `I` of the lattice; the linear order of boxes is the
 order of `cells`.
 """
 struct MapGrid{N}
-    dims::NTuple{N,Int}
-    origin::NTuple{N,Float64}
-    spacing::NTuple{N,Float64}
-    function MapGrid(dims::NTuple{N,Integer}; origin=0, spacing=1) where {N}
+    dims::NTuple{N, Int}
+    origin::NTuple{N, Float64}
+    spacing::NTuple{N, Float64}
+    function MapGrid(dims::NTuple{N, Integer}; origin = 0, spacing = 1) where {N}
         o = origin isa Real ? ntuple(_ -> Float64(origin), N) : Float64.(Tuple(origin))
         s = spacing isa Real ? ntuple(_ -> Float64(spacing), N) : Float64.(Tuple(spacing))
         length(o) == N && length(s) == N ||
@@ -53,15 +53,17 @@ or from triplets with `Footprint(units, cells, weights; nunits, ncells)`.
 [`aggregate`](@ref) applies it; [`coverage`](@ref) gives each unit's total
 weight.
 """
-struct Footprint{T<:Real}
+struct Footprint{T <: Real}
     ncells::Int
     offsets::Vector{Int}
     cells::Vector{Int}
     weights::Vector{T}
 end
 
-function Footprint(units::AbstractVector{<:Integer}, cellidx::AbstractVector{<:Integer},
-                   weights::AbstractVector{<:Real}; nunits::Integer, ncells::Integer)
+function Footprint(
+        units::AbstractVector{<:Integer}, cellidx::AbstractVector{<:Integer},
+        weights::AbstractVector{<:Real}; nunits::Integer, ncells::Integer
+    )
     length(units) == length(cellidx) == length(weights) ||
         throw(ArgumentError("units, cells and weights must have the same length"))
     all(j -> 1 <= j <= nunits, units) ||
@@ -74,8 +76,10 @@ function Footprint(units::AbstractVector{<:Integer}, cellidx::AbstractVector{<:I
     counts = zeros(Int, nunits)
     foreach(j -> counts[j] += 1, units)
     offsets = cumsum([1; counts])
-    return Footprint(Int(ncells), offsets, Int.(cellidx[order]),
-                     float.(collect(weights[order])))
+    return Footprint(
+        Int(ncells), offsets, Int.(cellidx[order]),
+        float.(collect(weights[order]))
+    )
 end
 
 function Footprint(W::AbstractMatrix{<:Real})
@@ -88,7 +92,7 @@ function Footprint(W::AbstractMatrix{<:Real})
             push!(w, x)
         end
     end
-    return Footprint(J, I, w; nunits=size(W, 1), ncells=size(W, 2))
+    return Footprint(J, I, w; nunits = size(W, 1), ncells = size(W, 2))
 end
 
 _nunits(F::Footprint) = length(F.offsets) - 1
@@ -101,8 +105,10 @@ function Base.Matrix(F::Footprint)
     return W
 end
 function Base.show(io::IO, F::Footprint)
-    return print(io, "Footprint(", _nunits(F), " units, ", F.ncells, " cells, ",
-                 length(F.weights), " weights)")
+    return print(
+        io, "Footprint(", _nunits(F), " units, ", F.ncells, " cells, ",
+        length(F.weights), " weights)"
+    )
 end
 
 """
@@ -119,7 +125,7 @@ finer.
 function footprint(cg::MapGrid{N}, ug::MapGrid{N}) where {N}
     # per axis, the overlapping (cell index, unit index, length) along that axis
     axis_overlaps = ntuple(Val(N)) do d
-        ov = Tuple{Int,Int,Float64}[]
+        ov = Tuple{Int, Int, Float64}[]
         for j in 1:ug.dims[d]
             ulo, uhi = _box(ug, d, j)
             for i in 1:cg.dims[d]
@@ -141,7 +147,7 @@ function footprint(cg::MapGrid{N}, ug::MapGrid{N}) where {N}
         push!(I, clin[ci])
         push!(w, prod(map(last, combo)) / unit_volume)
     end
-    return Footprint(J, I, w; nunits=prod(ug.dims), ncells=prod(cg.dims))
+    return Footprint(J, I, w; nunits = prod(ug.dims), ncells = prod(cg.dims))
 end
 
 """
@@ -151,9 +157,13 @@ Each unit's total weight: one for a unit wholly inside the model cells of an
 overlap footprint, less for one that extends beyond them.
 """
 function coverage(F::Footprint)
-    return [sum(@view(F.weights[F.offsets[j]:(F.offsets[j + 1] - 1)]);
-                init=zero(eltype(F.weights)))
-            for j in 1:_nunits(F)]
+    return [
+        sum(
+            @view(F.weights[F.offsets[j]:(F.offsets[j + 1] - 1)]);
+            init = zero(eltype(F.weights))
+        )
+            for j in 1:_nunits(F)
+    ]
 end
 
 """
@@ -170,8 +180,12 @@ signal, not of the unit's whole area.
 function aggregate(F::Footprint, v::AbstractArray)
     length(v) == F.ncells ||
         throw(ArgumentError("aggregate needs one value per cell ($(F.ncells)), got $(length(v))"))
-    return [sum((F.weights[k] * v[F.cells[k]] for k in F.offsets[j]:(F.offsets[j + 1] - 1));
-                init=zero(float(eltype(v)))) for j in 1:_nunits(F)]
+    return [
+        sum(
+            (F.weights[k] * v[F.cells[k]] for k in F.offsets[j]:(F.offsets[j + 1] - 1));
+            init = zero(float(eltype(v)))
+        ) for j in 1:_nunits(F)
+    ]
 end
 function aggregate(F::Footprint, v::AbstractArray, w::AbstractArray)
     length(v) == length(w) == F.ncells ||
@@ -194,9 +208,11 @@ end
 # of the cell id carries a tag that no lattice cell id reaches, so observation draws never
 # coincide with the draws of the dynamics under the same seed.
 const _OBSERVATION_STREAM = UInt64(0x4f425356) << 32
-@inline _obs_uniform(seed, j, t, k) = _uniform(UInt64(seed),
-                                               _OBSERVATION_STREAM | UInt64(j),
-                                               t, k)
+@inline _obs_uniform(seed, j, t, k) = _uniform(
+    UInt64(seed),
+    _OBSERVATION_STREAM | UInt64(j),
+    t, k
+)
 
 """
     Detection(false_positive, sensitivity)
@@ -238,11 +254,11 @@ rule, so a `Misclassification` takes no footprint.
 struct Misclassification{C}
     M::Matrix{Float64}
     classes::C
-    function Misclassification(M::AbstractMatrix{<:Real}; classes=1:size(M, 1))
+    function Misclassification(M::AbstractMatrix{<:Real}; classes = 1:size(M, 1))
         size(M, 1) == length(classes) ||
             throw(ArgumentError("a confusion matrix needs one row per class ($(length(classes))), got $(size(M, 1))"))
         all(>=(0), M) || throw(ArgumentError("confusion probabilities must be nonnegative"))
-        all(r -> isapprox(sum(r), 1; atol=1e-8), eachrow(M)) ||
+        all(r -> isapprox(sum(r), 1; atol = 1.0e-8), eachrow(M)) ||
             throw(ArgumentError("each row of a confusion matrix must sum to one"))
         return new{typeof(classes)}(Float64.(M), classes)
     end
@@ -330,22 +346,24 @@ weight per cell. Units' reports are independent given the state.
 [`observation_logpdf`](@ref) scores reports and [`simulate_observation`](@ref)
 draws them.
 """
-struct Observation{L,S,W,F}
+struct Observation{L, S, W, F}
     link::L
     signal::S
     weight::W
     footprint::F
-    function Observation(link; signal=identity, weight=nothing, footprint=nothing)
-        link isa Union{Detection,Misclassification,GaussianError} ||
+    function Observation(link; signal = identity, weight = nothing, footprint = nothing)
+        link isa Union{Detection, Misclassification, GaussianError} ||
             throw(ArgumentError("link must be a Detection, Misclassification or GaussianError, got $(typeof(link))"))
         link isa Misclassification && footprint !== nothing &&
             throw(ArgumentError("a Misclassification reports a class per cell and takes no footprint"))
         footprint === nothing || footprint isa Footprint ||
             throw(ArgumentError("footprint must be a Footprint, got $(typeof(footprint))"))
-        return new{typeof(link),typeof(signal),typeof(weight),typeof(footprint)}(link,
-                                                                                 signal,
-                                                                                 weight,
-                                                                                 footprint)
+        return new{typeof(link), typeof(signal), typeof(weight), typeof(footprint)}(
+            link,
+            signal,
+            weight,
+            footprint
+        )
     end
 end
 
@@ -367,8 +385,12 @@ function _signals(obs::Observation, u)
         return [w[i] > 0 ? s[i] : missing for i in eachindex(s)]
     end
     obs.footprint.ncells == length(s) ||
-        throw(StateShapeError("the state for the footprint", (obs.footprint.ncells,),
-                              (length(s),)))
+        throw(
+        StateShapeError(
+            "the state for the footprint", (obs.footprint.ncells,),
+            (length(s),)
+        )
+    )
     return w === nothing ? aggregate(obs.footprint, s) : aggregate(obs.footprint, s, w)
 end
 
@@ -401,8 +423,10 @@ Reports drawn for the state `u` at time `t`: one per unit, `missing` where
 from the counter-based generator, in a stream kept apart from the dynamics'
 draws, keyed by `seed`, unit and time, so they are reproducible on any machine.
 """
-function simulate_observation(obs::Observation, u, t::Integer=0; seed::Integer=0,
-                              mask=nothing)
+function simulate_observation(
+        obs::Observation, u, t::Integer = 0; seed::Integer = 0,
+        mask = nothing
+    )
     r = _signals(obs, u)
     mask === nothing || length(mask) == length(r) ||
         throw(ArgumentError("mask needs one value per unit ($(length(r))), got $(length(mask))"))

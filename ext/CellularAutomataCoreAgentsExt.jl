@@ -4,19 +4,19 @@
 module CellularAutomataCoreAgentsExt
 
 using Agents: Agents, AbstractAgent, GridSpace, Graphs, StandardABM, abmproperties, abmrng,
-              add_agent!,
-              allids, dummystep, remove_agent!
+    add_agent!,
+    allids, dummystep, remove_agent!
 using CellularAutomataCore
 using CellularAutomataCore: Lattice, _EventState, _cell_index, _cell_type, _convert_cell,
-                            _linear_index, _read, _template
+    _linear_index, _read, _template
 using Random: Xoshiro
 
 const CAC = CellularAutomataCore
 
 # A cell as an agent: on a lattice it has a position; on a graph its id is its vertex.
-mutable struct LatticeCell{D,S} <: AbstractAgent
+mutable struct LatticeCell{D, S} <: AbstractAgent
     const id::Int
-    pos::NTuple{D,Int}
+    pos::NTuple{D, Int}
     state::S
 end
 mutable struct GraphCell{S} <: AbstractAgent
@@ -24,10 +24,10 @@ mutable struct GraphCell{S} <: AbstractAgent
     pos::Int
     state::S
 end
-_cell_agent(::Lattice{D}, S) where {D} = LatticeCell{D,S}
+_cell_agent(::Lattice{D}, S) where {D} = LatticeCell{D, S}
 _cell_agent(::GraphSpace, S) = GraphCell{S}
 
-_abm_space(s::Lattice) = GridSpace(s.dims; periodic=map(b -> b isa Periodic, s.boundaries))
+_abm_space(s::Lattice) = GridSpace(s.dims; periodic = map(b -> b isa Periodic, s.boundaries))
 # The graph the cells read along: undirected when every neighbour list is mirrored, otherwise
 # directed with an edge i -> j when cell i reads cell j.
 function _abm_space(s::CAC.GraphSpace)
@@ -43,7 +43,7 @@ end
 
 # The model's properties. `cells` holds the cell agents by linear index in :cells mode and is
 # `nothing` in :grid mode, where `work` is the state of record.
-mutable struct CAProperties{P,W,Sp,C,I}
+mutable struct CAProperties{P, W, Sp, C, I}
     p::P
     t::Int
     const space::Sp
@@ -53,7 +53,7 @@ mutable struct CAProperties{P,W,Sp,C,I}
     const index::Vector{I}
     const init!::Any
 end
-const GridProperties = CAProperties{<:Any,<:Any,<:Any,Nothing}
+const GridProperties = CAProperties{<:Any, <:Any, <:Any, Nothing}
 
 _ncells(props::CAProperties) = props.cells === nothing ? 0 : length(props.cells)
 
@@ -70,16 +70,20 @@ function CAC.allocate_state(b::AgentsBackend, prob::CAProblem, scheme::AbstractS
     C = _cell_agent(prob.space, _cell_type(prob.u0))
     cellvec = b.mode === :cells ? Vector{C}(undef, length(index)) : nothing
     A = b.agent_type === nothing ? C :
-        b.mode === :cells ? Union{C,b.agent_type} : b.agent_type
-    props = CAProperties(prob.p, floor(Int, prob.tspan[1]), prob.space, work, array,
-                         cellvec,
-                         index,
-                         b.init!)
-    model = StandardABM(A, _abm_space(prob.space);
-                        (agent_step!)=something(b.agent_step!, dummystep),
-                        (model_step!)=something(b.model_step!, dummystep),
-                        scheduler=MobileAgents(_ncells(props)), properties=props,
-                        rng=Xoshiro(prob.seed), warn=false, warn_deprecation=false)
+        b.mode === :cells ? Union{C, b.agent_type} : b.agent_type
+    props = CAProperties(
+        prob.p, floor(Int, prob.tspan[1]), prob.space, work, array,
+        cellvec,
+        index,
+        b.init!
+    )
+    model = StandardABM(
+        A, _abm_space(prob.space);
+        (agent_step!) = something(b.agent_step!, dummystep),
+        (model_step!) = something(b.model_step!, dummystep),
+        scheduler = MobileAgents(_ncells(props)), properties = props,
+        rng = Xoshiro(prob.seed), warn = false, warn_deprecation = false
+    )
     if cellvec !== nothing
         for (i, I) in enumerate(index)
             cellvec[i] = _add_cell!(model, C, I, _read(prob.u0, I))
@@ -153,8 +157,10 @@ function _write_host!(props::GridProperties, I, v)
     return CAC.write_cell!(props.array, props.work, _cell_index(props.space, I), v)
 end
 function _write_host!(props::CAProperties, I, v)
-    props.cells[_linear_index(props.space, I)].state = _convert_cell(_template(props.work),
-                                                                     v)
+    props.cells[_linear_index(props.space, I)].state = _convert_cell(
+        _template(props.work),
+        v
+    )
     return nothing
 end
 

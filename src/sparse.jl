@@ -29,19 +29,25 @@ struct SparseBackend{T} <: AbstractBackend
     tilesize::Int
     threaded::Bool
 end
-function SparseBackend(background; tilesize::Integer=32,
-                       threaded::Bool=Threads.nthreads() > 1)
+function SparseBackend(
+        background; tilesize::Integer = 32,
+        threaded::Bool = Threads.nthreads() > 1
+    )
     tilesize >= 1 || throw(ArgumentError("tilesize must be at least 1, got $tilesize"))
     return SparseBackend(background, Int(tilesize), threaded)
 end
 
-supports(::SparseBackend, ::Union{Synchronous,Stochastic}) = true
+supports(::SparseBackend, ::Union{Synchronous, Stochastic}) = true
 supports(::SparseBackend, g::Gillespie) = g.method === :next_reaction
 
 function check_problem(b::SparseBackend, prob, scheme)
     prob.space isa Lattice ||
-        throw(IncompatibleSpaceError("SparseBackend", _describe(prob.space),
-                                     "needs a lattice"))
+        throw(
+        IncompatibleSpaceError(
+            "SparseBackend", _describe(prob.space),
+            "needs a lattice"
+        )
+    )
     isempty(prob.fields) ||
         throw(ArgumentError("SparseBackend does not support kernel fields; use ArrayBackend"))
     bg = _fill_value(prob.u0, b.background)
@@ -64,13 +70,13 @@ function check_problem(b::SparseBackend, prob, scheme)
     return nothing
 end
 
-mutable struct _SparseState{T,N,U}
+mutable struct _SparseState{T, N, U}
     background::T
     ts::Int
-    dims::NTuple{N,Int}
-    ntiles::NTuple{N,Int}
-    cur::Vector{Union{Nothing,U}}
-    next::Vector{Union{Nothing,U}}
+    dims::NTuple{N, Int}
+    ntiles::NTuple{N, Int}
+    cur::Vector{Union{Nothing, U}}
+    next::Vector{Union{Nothing, U}}
     pool::Vector{U}
     reach::Int
     edge_tiles::Vector{Int}
@@ -116,9 +122,11 @@ function allocate_state(b::SparseBackend, prob, scheme)
             (T[d] == 1 || T[d] == ntiles[d]) && push!(edge, tl[T])
         end
     end
-    st = _SparseState(bg, ts, dims, ntiles, Vector{Union{Nothing,U}}(nothing, nt),
-                      Vector{Union{Nothing,U}}(nothing, nt), U[], reach, unique!(edge),
-                      prototype)
+    st = _SparseState(
+        bg, ts, dims, ntiles, Vector{Union{Nothing, U}}(nothing, nt),
+        Vector{Union{Nothing, U}}(nothing, nt), U[], reach, unique!(edge),
+        prototype
+    )
     set_state!(b, st, prob.u0)
     return st
 end
@@ -131,7 +139,7 @@ end
     return _read(tile, _within_tile(st, J))
 end
 
-function _candidate_tiles(st::_SparseState{T,N}, space) where {T,N}
+function _candidate_tiles(st::_SparseState{T, N}, space) where {T, N}
     tl = LinearIndices(st.ntiles)
     tc = CartesianIndices(st.ntiles)
     cand = falses(length(st.cur))
@@ -152,7 +160,7 @@ function _candidate_tiles(st::_SparseState{T,N}, space) where {T,N}
     return findall(cand)
 end
 
-function _sweep_tile!(tile, st::_SparseState{T,N}, k, prob, env, t, gate) where {T,N}
+function _sweep_tile!(tile, st::_SparseState{T, N}, k, prob, env, t, gate) where {T, N}
     space = prob.space
     origin = _tile_origin(st, CartesianIndices(st.ntiles)[k])
     lin = LinearIndices(st.dims)
@@ -178,9 +186,11 @@ function _sweep_tile!(tile, st::_SparseState{T,N}, k, prob, env, t, gate) where 
     return allbg
 end
 
-function advance!(b::SparseBackend, st::_SparseState, prob,
-                  scheme::Union{Synchronous,Stochastic},
-                  params, t)
+function advance!(
+        b::SparseBackend, st::_SparseState, prob,
+        scheme::Union{Synchronous, Stochastic},
+        params, t
+    )
     env = _Env(params, prob.covariates, (;), prob.mask, prob.seed)
     gate = only(_gates(scheme))
     cand = _candidate_tiles(st, prob.space)
@@ -210,7 +220,7 @@ function advance!(b::SparseBackend, st::_SparseState, prob,
     return nothing
 end
 
-function current_state(::SparseBackend, st::_SparseState{T,N}) where {T,N}
+function current_state(::SparseBackend, st::_SparseState{T, N}) where {T, N}
     u = _map_layers(a -> similar(a, st.dims), st.prototype)
     for I in CartesianIndices(st.dims)
         _write!(u, I, st.background)

@@ -30,7 +30,7 @@ Whether a cell updates is decided by its draw `k = 0`
 ([`uniform`](@ref)), so it is reproducible on every backend; the draw has the
 precision of `p`, so `Stochastic(0.5f0)` needs no double precision.
 """
-struct Stochastic{T<:AbstractFloat} <: AbstractScheme
+struct Stochastic{T <: AbstractFloat} <: AbstractScheme
     p::T
     function Stochastic(p::Real)
         0 < p <= 1 || throw(ArgumentError("update probability must be in (0, 1], got $p"))
@@ -79,7 +79,7 @@ Union of update schemes executed as one or more gated synchronous sweeps:
 [`CellularAutomataCore.sweep_gates`](@ref) and
 [`CellularAutomataCore.gate_open`](@ref).
 """
-const GatedScheme = Union{Synchronous,Stochastic,Checkerboard}
+const GatedScheme = Union{Synchronous, Stochastic, Checkerboard}
 const _GatedScheme = GatedScheme
 
 # Gates: which cells update in one synchronous sweep.
@@ -155,8 +155,10 @@ function local_rule(r::BlockRule, cell, nbrs, ctx)
 end
 function Base.show(io::IO, r::BlockRule)
     name = string(nameof(r.f))
-    return print(io, "BlockRule(", startswith(name, '#') ? "<anonymous function>" : name,
-                 ")")
+    return print(
+        io, "BlockRule(", startswith(name, '#') ? "<anonymous function>" : name,
+        ")"
+    )
 end
 
 function _check_rule_scheme(rule, scheme)
@@ -171,14 +173,22 @@ function _check_rule_scheme(rule, scheme)
 end
 
 function _check_scheme_space(::Margolus, space)
-    ok = space isa Lattice{2,Square} && all(b -> b isa Periodic, boundaries(space)) &&
-         all(iseven, size(space))
-    ok || throw(IncompatibleSpaceError("Margolus()", _describe(space),
-                                       "needs a two-dimensional periodic square lattice with even sides"))
+    ok = space isa Lattice{2, Square} && all(b -> b isa Periodic, boundaries(space)) &&
+        all(iseven, size(space))
+    ok || throw(
+        IncompatibleSpaceError(
+            "Margolus()", _describe(space),
+            "needs a two-dimensional periodic square lattice with even sides"
+        )
+    )
     return nothing
 end
 function _check_scheme_space(::Checkerboard, space::GraphSpace)
-    return throw(IncompatibleSpaceError("Checkerboard()", _describe(space),
-                                        "needs a lattice"))
+    return throw(
+        IncompatibleSpaceError(
+            "Checkerboard()", _describe(space),
+            "needs a lattice"
+        )
+    )
 end
 _check_scheme_space(::AbstractScheme, space) = nothing

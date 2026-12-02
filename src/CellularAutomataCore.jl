@@ -46,10 +46,10 @@ using CommonSolve: CommonSolve, init, solve, solve!, step!
 using EcologicalInterfaces: EcologicalInterfaces, NoIntervention
 using RecipesBase: RecipesBase, @recipe, @series
 using SciMLBase: SciMLBase, CallbackSet, DiscreteCallback, EnsembleDistributed,
-                 EnsembleProblem,
-                 EnsembleSerial, EnsembleThreads, NullParameters, ReturnCode, reinit!,
-                 remake,
-                 terminate!, u_modified!
+    EnsembleProblem,
+    EnsembleSerial, EnsembleThreads, NullParameters, ReturnCode, reinit!,
+    remake,
+    terminate!, u_modified!
 
 # Spaces and boundaries
 export AbstractSpace, AbstractBoundary, Periodic, Reflecting, Constant
@@ -79,12 +79,12 @@ export CAProblem, CASolution, CAIntegrator, final_state, trajectory
 export solve, init, step!, solve!, remake, reinit!, terminate!, u_modified!
 export NullParameters, ReturnCode
 export DiscreteCallback, CallbackSet, PeriodicCallback, PresetTimeCallback, SavingCallback,
-       SavedValues
+    SavedValues
 export EnsembleProblem, EnsembleThreads, EnsembleSerial, EnsembleDistributed,
-       seed_trajectory
+    seed_trajectory
 # Update schemes (algorithms) and backends
 export AbstractScheme, Synchronous, Stochastic, Checkerboard, RandomSequential, Margolus,
-       Gillespie
+    Gillespie
 export AbstractBackend, ArrayBackend, ReferenceBackend, SparseBackend, GPUBackend
 export supports, GraphNeighbourStates, stored_tiles, read_cell, write_cell!
 export AgentsBackend, ArkBackend, CACell, agent_model

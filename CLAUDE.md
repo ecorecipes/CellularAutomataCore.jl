@@ -106,7 +106,7 @@ julia scripts/sync_vignettes.jl [--check]                         # copy vignett
 
 ## Style
 
-JuliaFormatter `yas`; docstrings on every exported name, which `test/test_docstrings.jl` enforces; the docs
+Format with `Runic.jl`; docstrings on every exported name, which `test/test_docstrings.jl` enforces; the docs
 build is strict (no `warnonly`), so a docstring left out of the manual or a broken `@ref` fails it; typed
 exceptions with the offending names in the message: they live in `src/errors.jl` and
 subtype `CellularAutomataCoreError`, invalid arguments and keywords raise `ArgumentError`, typed errors from a lower package pass

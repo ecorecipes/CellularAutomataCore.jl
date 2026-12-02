@@ -30,13 +30,15 @@ julia> sis.f(0, (1, 1, 0, 0), nothing)
 (1.0 => 1,)
 ```
 """
-struct EventRule{F,N,S} <: AbstractRule
+struct EventRule{F, N, S} <: AbstractRule
     f::F
     neighbourhood::N
     states::S
 end
-function EventRule(f, neighbourhood::Union{Nothing,AbstractNeighbourhood}=nothing;
-                   states=nothing)
+function EventRule(
+        f, neighbourhood::Union{Nothing, AbstractNeighbourhood} = nothing;
+        states = nothing
+    )
     return EventRule(f, neighbourhood, states)
 end
 
@@ -57,7 +59,7 @@ end
 
 # The total rate, in the precision of the rates (`false` is the additive identity of every
 # number type, so Float32 rates stay Float32 on devices without double precision).
-@inline _total_rate(trs) = foldl((s, tr) -> s + first(tr), trs; init=false)
+@inline _total_rate(trs) = foldl((s, tr) -> s + first(tr), trs; init = false)
 
 # The transition that the point `x` in [0, total) falls in; rounding past the end picks the
 # last transition with a positive rate.
@@ -124,7 +126,7 @@ on `n` cells, so rounding does not accumulate.
 """
 struct Gillespie <: AbstractScheme
     method::Symbol
-    function Gillespie(method::Symbol=:next_reaction)
+    function Gillespie(method::Symbol = :next_reaction)
         method in (:next_reaction, :direct, :composition_rejection) ||
             throw(ArgumentError("Gillespie method must be :next_reaction, :direct or :composition_rejection, got :$method"))
         return new(method)

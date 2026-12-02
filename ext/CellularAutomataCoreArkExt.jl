@@ -4,18 +4,18 @@
 module CellularAutomataCoreArkExt
 
 using Ark: Ark, Entity, Query, World, add_resource!, get_components, get_resource,
-           new_entity!, remove_entity!, set_components!
+    new_entity!, remove_entity!, set_components!
 using CellularAutomataCore
 using CellularAutomataCore: _EventState, _cell_index, _cell_type, _convert_cell,
-                            _linear_index,
-                            _read, _template
+    _linear_index,
+    _read, _template
 using Random: Xoshiro
 
 const CAC = CellularAutomataCore
 
 # `entities` holds the cell entities by linear index in :cells mode and is `nothing` in :grid
 # mode, where `work` is the state of record.
-struct ArkData{S,W,Sp,E,I,F}
+struct ArkData{S, W, Sp, E, I, F}
     space::Sp
     work::W
     array::ArrayBackend
@@ -23,13 +23,13 @@ struct ArkData{S,W,Sp,E,I,F}
     index::Vector{I}
     init!::F
 end
-function ArkData{S}(space, work, array, entities, index::Vector{I}, init!) where {S,I}
-    T = ArkData{S,typeof(work),typeof(space),typeof(entities),I,typeof(init!)}
+function ArkData{S}(space, work, array, entities, index::Vector{I}, init!) where {S, I}
+    T = ArkData{S, typeof(work), typeof(space), typeof(entities), I, typeof(init!)}
     return T(space, work, array, entities, index, init!)
 end
-const GridData = ArkData{<:Any,<:Any,<:Any,Nothing}
+const GridData = ArkData{<:Any, <:Any, <:Any, Nothing}
 
-struct ArkState{Wd,D}
+struct ArkState{Wd, D}
     world::Wd
     data::D
 end
@@ -45,10 +45,12 @@ function CAC.allocate_state(b::ArkBackend, prob::CAProblem, scheme::AbstractSche
     index = vec(collect(cells(prob.space)))
     S = _cell_type(prob.u0)
     comps = b.mode === :cells ? (CACell{S}, b.components...) : b.components
-    world = World(comps...; allow_mutable=any(ismutabletype, comps))
+    world = World(comps...; allow_mutable = any(ismutabletype, comps))
     entities = b.mode === :cells ?
-               [new_entity!(world, (CACell{S}(i, _read(prob.u0, I)),))
-                for (i, I) in enumerate(index)] : nothing
+        [
+            new_entity!(world, (CACell{S}(i, _read(prob.u0, I)),))
+            for (i, I) in enumerate(index)
+        ] : nothing
     data = ArkData{S}(prob.space, work, array, entities, index, b.init!)
     add_resource!(world, CAResource(data))
     add_resource!(world, Xoshiro(prob.seed))
@@ -107,8 +109,10 @@ function CAC.set_state!(::ArkBackend, st::ArkState, u)
 end
 
 function _set_cell!(world, d::ArkData{S}, i, v) where {S}
-    set_components!(world, d.entities[i],
-                    (CACell{S}(i, _convert_cell(_template(d.work), v)),))
+    set_components!(
+        world, d.entities[i],
+        (CACell{S}(i, _convert_cell(_template(d.work), v)),)
+    )
     return nothing
 end
 

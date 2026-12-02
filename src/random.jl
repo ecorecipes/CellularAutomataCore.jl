@@ -21,7 +21,7 @@ rounds mapping a 128-bit `counter::NTuple{4,UInt32}` under a 64-bit
 `key::NTuple{2,UInt32}` to 128 pseudo-random bits. Allocation-free and usable
 inside GPU kernels. [`uniform`](@ref) builds on it.
 """
-@inline function philox4x32(ctr::NTuple{4,UInt32}, key::NTuple{2,UInt32})
+@inline function philox4x32(ctr::NTuple{4, UInt32}, key::NTuple{2, UInt32})
     c0, c1, c2, c3 = ctr
     k0, k1 = key
     for round in 1:10
@@ -51,7 +51,7 @@ Random numbers for the cell come from [`uniform`](@ref) and
 [`bernoulli`](@ref), never from a global generator. Covariate layers and kernel
 fields are read with [`covariate`](@ref) and [`field`](@ref).
 """
-struct CellContext{P,I,C,F}
+struct CellContext{P, I, C, F}
     p::P
     index::I
     t::Int
@@ -83,7 +83,7 @@ julia> uniform(ctx, 1) == uniform(ctx, 2)
 false
 ```
 """
-@inline function uniform(ctx::CellContext, k::Integer=1)
+@inline function uniform(ctx::CellContext, k::Integer = 1)
     return _uniform(ctx.seed, ctx.cellid, ctx.t, k)
 end
 
@@ -94,10 +94,12 @@ The `k`-th draw as a `Float32` in `[0, 1)`, with 24 random bits: for rules that
 run on devices without double precision, such as Apple GPUs through Metal.
 [`bernoulli`](@ref) uses it when the probability is a `Float32`.
 """
-@inline uniform(::Type{Float32}, ctx::CellContext, k::Integer=1) = _uniform32(ctx.seed,
-                                                                              ctx.cellid,
-                                                                              ctx.t, k)
-@inline uniform(::Type{Float64}, ctx::CellContext, k::Integer=1) = uniform(ctx, k)
+@inline uniform(::Type{Float32}, ctx::CellContext, k::Integer = 1) = _uniform32(
+    ctx.seed,
+    ctx.cellid,
+    ctx.t, k
+)
+@inline uniform(::Type{Float64}, ctx::CellContext, k::Integer = 1) = uniform(ctx, k)
 
 @inline function _philox_draw(seed::UInt64, cellid::Integer, t::Integer, k::Integer)
     id = UInt64(cellid)
@@ -126,5 +128,5 @@ end
 has the precision of `p`: a `Float32` probability uses `uniform(Float32, ctx, k)`,
 so a rule written with `Float32` parameters needs no double precision.
 """
-@inline bernoulli(ctx::CellContext, p, k::Integer=1) = uniform(ctx, k) < p
-@inline bernoulli(ctx::CellContext, p::Float32, k::Integer=1) = uniform(Float32, ctx, k) < p
+@inline bernoulli(ctx::CellContext, p, k::Integer = 1) = uniform(ctx, k) < p
+@inline bernoulli(ctx::CellContext, p::Float32, k::Integer = 1) = uniform(Float32, ctx, k) < p

@@ -39,13 +39,15 @@ julia> path_logpdf(prob, solve(prob).u) < 0
 true
 ```
 """
-struct ProbabilisticRule{F,N,S} <: AbstractRule
+struct ProbabilisticRule{F, N, S} <: AbstractRule
     f::F
     neighbourhood::N
     states::S
 end
-function ProbabilisticRule(f, neighbourhood::Union{Nothing,AbstractNeighbourhood}=nothing;
-                           states=nothing)
+function ProbabilisticRule(
+        f, neighbourhood::Union{Nothing, AbstractNeighbourhood} = nothing;
+        states = nothing
+    )
     return ProbabilisticRule(f, neighbourhood, states)
 end
 
@@ -100,8 +102,12 @@ function _sample_outcome(outs::AbstractVector{<:Pair}, ctx)
     return fallback
 end
 
-@inline local_rule(r::ProbabilisticRule, cell, nbrs, ctx) = _sample_outcome(r.f(cell, nbrs,
-                                                                                ctx), ctx)
+@inline local_rule(r::ProbabilisticRule, cell, nbrs, ctx) = _sample_outcome(
+    r.f(
+        cell, nbrs,
+        ctx
+    ), ctx
+)
 
 """
     transition_probability(rule, next, cell, nbrs, ctx) -> Real
@@ -116,15 +122,19 @@ unstated distribution and has none: write it as a `ProbabilisticRule`. Other
 rule types may add a method; [`path_logpdf`](@ref) uses it.
 """
 function transition_probability(rule::AbstractRule, next, cell, nbrs, ctx)
-    return throw(NoLikelihoodError(_rule_name(rule),
-                                   "the rule does not state its transition probabilities; " *
-                                   "write it as a ProbabilisticRule, or add a method to transition_probability"))
+    return throw(
+        NoLikelihoodError(
+            _rule_name(rule),
+            "the rule does not state its transition probabilities; " *
+                "write it as a ProbabilisticRule, or add a method to transition_probability"
+        )
+    )
 end
 function transition_probability(rule::ProbabilisticRule, next, cell, nbrs, ctx)
     return _outcome_probability(rule.f(cell, nbrs, ctx), next, identity)
 end
 
-const _DeterministicRule = Union{Wolfram,Totalistic,Life,Generations}
+const _DeterministicRule = Union{Wolfram, Totalistic, Life, Generations}
 
 function transition_probability(rule::_DeterministicRule, next, cell, nbrs, ctx)
     return local_rule(rule, cell, nbrs, ctx) == next ? 1.0 : 0.0
@@ -146,7 +156,7 @@ _probability_type(p) = Float64
 
 function _outcome_probability(outs, next, conv)
     ok = (outs isa Tuple || outs isa AbstractVector) && !isempty(outs) &&
-         all(o -> o isa Pair, outs)
+        all(o -> o isa Pair, outs)
     ok ||
         throw(ArgumentError("a ProbabilisticRule must return a nonempty tuple or vector of state => probability pairs, got $outs"))
     total = 0.0
@@ -170,19 +180,31 @@ _scheme_probability(::Synchronous, q, unchanged::Bool) = q
 _scheme_probability(s::Stochastic, q, unchanged::Bool) = (1 - s.p) * unchanged + s.p * q
 
 function _check_likelihood(prob, alg)
-    if !(alg isa Union{Synchronous,Stochastic})
+    if !(alg isa Union{Synchronous, Stochastic})
         why = alg isa Checkerboard ? "its half-steps are not observed" :
-              "cells do not update independently given the state"
-        throw(NoLikelihoodError(sprint(show, alg),
-                                why *
-                                "; only Synchronous() and Stochastic(p) give a product over cells"))
+            "cells do not update independently given the state"
+        throw(
+            NoLikelihoodError(
+                sprint(show, alg),
+                why *
+                    "; only Synchronous() and Stochastic(p) give a product over cells"
+            )
+        )
     end
-    prob.rule isa Union{BlockRule,EventRule} &&
-        throw(NoLikelihoodError(_rule_name(prob.rule),
-                                "only rules with a local rule have transition probabilities per cell"))
+    prob.rule isa Union{BlockRule, EventRule} &&
+        throw(
+        NoLikelihoodError(
+            _rule_name(prob.rule),
+            "only rules with a local rule have transition probabilities per cell"
+        )
+    )
     haskey(prob.kwargs, :callback) &&
-        throw(NoLikelihoodError("a problem with callbacks",
-                                "callbacks change the state outside the rule, and the likelihood covers the rule only"))
+        throw(
+        NoLikelihoodError(
+            "a problem with callbacks",
+            "callbacks change the state outside the rule, and the likelihood covers the rule only"
+        )
+    )
     return nothing
 end
 
@@ -214,8 +236,10 @@ Only [`Synchronous`](@ref) and [`Stochastic`](@ref) steps factorise over cells;
 other schemes, [`BlockRule`](@ref)s, [`EventRule`](@ref)s and problems with
 callbacks raise [`NoLikelihoodError`](@ref).
 """
-function transition_logpdf(prob::CAProblem, u, unext, t::Integer=prob.tspan[1];
-                           p=prob.p, alg::AbstractScheme=Synchronous())
+function transition_logpdf(
+        prob::CAProblem, u, unext, t::Integer = prob.tspan[1];
+        p = prob.p, alg::AbstractScheme = Synchronous()
+    )
     _check_likelihood(prob, alg)
     _check_path_state(prob, u, "the state")
     _check_path_state(prob, unext, "the next state")
@@ -260,8 +284,10 @@ noisy observations the states in between are latent and their probability has
 to be summed over (by data augmentation or a particle filter), which this
 function does not do.
 """
-function path_logpdf(prob::CAProblem, states::AbstractVector; t0::Integer=prob.tspan[1],
-                     p=prob.p, alg::AbstractScheme=Synchronous())
+function path_logpdf(
+        prob::CAProblem, states::AbstractVector; t0::Integer = prob.tspan[1],
+        p = prob.p, alg::AbstractScheme = Synchronous()
+    )
     _check_likelihood(prob, alg)
     isempty(states) && throw(ArgumentError("path_logpdf needs at least one state"))
     foreach(u -> _check_path_state(prob, u, "a state of the path"), states)
@@ -273,9 +299,9 @@ function path_logpdf(prob::CAProblem, states::AbstractVector; t0::Integer=prob.t
     return ll
 end
 
-function path_logpdf(prob::CAProblem, sol::CASolution; p=prob.p, alg=sol.alg)
+function path_logpdf(prob::CAProblem, sol::CASolution; p = prob.p, alg = sol.alg)
     t = sol.t
     all(==(1), diff(t)) ||
         throw(ArgumentError("path_logpdf needs every step saved; the solution was saved at $t"))
-    return path_logpdf(prob, sol.u; t0=Int(first(t)), p, alg)
+    return path_logpdf(prob, sol.u; t0 = Int(first(t)), p, alg)
 end

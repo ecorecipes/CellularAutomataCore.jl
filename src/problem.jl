@@ -35,12 +35,12 @@ per layer). The problem checks, once, that everything fits the space
 can read every value of `u0` ([`InvalidStateError`](@ref)). Change a problem
 with `remake`.
 """
-struct CAProblem{R<:AbstractRule,U,S<:AbstractSpace,P,N,C,FS,F,M,K<:NamedTuple,T<:Real} <:
-       SciMLBase.AbstractSciMLProblem
+struct CAProblem{R <: AbstractRule, U, S <: AbstractSpace, P, N, C, FS, F, M, K <: NamedTuple, T <: Real} <:
+    SciMLBase.AbstractSciMLProblem
     rule::R
     u0::U
     space::S
-    tspan::Tuple{T,T}
+    tspan::Tuple{T, T}
     p::P
     seed::UInt64
     neighbours::N
@@ -52,20 +52,24 @@ struct CAProblem{R<:AbstractRule,U,S<:AbstractSpace,P,N,C,FS,F,M,K<:NamedTuple,T
 end
 
 _tspan(n::Integer) = (0, Int(n))
-_tspan(t::Tuple{Integer,Integer}) = (Int(t[1]), Int(t[2]))
+_tspan(t::Tuple{Integer, Integer}) = (Int(t[1]), Int(t[2]))
 _tspan(n::Real) = (0.0, Float64(n))
-_tspan(t::Tuple{Real,Real}) = (Float64(t[1]), Float64(t[2]))
+_tspan(t::Tuple{Real, Real}) = (Float64(t[1]), Float64(t[2]))
 function _tspan(t)
     return throw(ArgumentError("tspan must be a number of steps or a tuple (t0, t1), got $t"))
 end
 
 _default_space(u0) = Torus(_state_size(u0))
 
-const SOLVER_KEYWORDS = (:callback, :saveat, :save_everystep, :save_start, :save_end,
-                         :backend, :alg)
+const SOLVER_KEYWORDS = (
+    :callback, :saveat, :save_everystep, :save_start, :save_end,
+    :backend, :alg,
+)
 
-function CAProblem(rule::AbstractRule, u0, tspan, p=NullParameters(); space=nothing,
-                   seed::Integer=0, covariates=(;), fields=(;), mask=nothing, kwargs...)
+function CAProblem(
+        rule::AbstractRule, u0, tspan, p = NullParameters(); space = nothing,
+        seed::Integer = 0, covariates = (;), fields = (;), mask = nothing, kwargs...
+    )
     for k in keys(kwargs)
         k in SOLVER_KEYWORDS ||
             throw(ArgumentError("unknown keyword $k; a problem stores the solver keywords $SOLVER_KEYWORDS"))
@@ -75,7 +79,7 @@ function CAProblem(rule::AbstractRule, u0, tspan, p=NullParameters(); space=noth
     space = space === nothing ? _default_space(u0) : space
     ts = _tspan(tspan)
     ts[2] >= ts[1] || throw(ArgumentError("tspan must not run backwards, got $ts"))
-    ts isa Tuple{Int,Int} || rule isa EventRule ||
+    ts isa Tuple{Int, Int} || rule isa EventRule ||
         throw(ArgumentError("a real-valued tspan $ts needs an EventRule; other rules advance in whole steps"))
     _check_shape(u0, space)
     _check_boundaries(u0, space)
@@ -86,11 +90,17 @@ function CAProblem(rule::AbstractRule, u0, tspan, p=NullParameters(); space=noth
     fields isa NamedTuple ||
         throw(ArgumentError("fields must be a NamedTuple of KernelFields"))
     specs = merge(CellularAutomataCore.fields(rule), fields)
-    resolved = NamedTuple{keys(specs)}(map((k, f) -> _resolve_field(f, space, k),
-                                           keys(specs),
-                                           values(specs)))
-    return CAProblem(rule, u0, space, ts, p, seed % UInt64, neighbours, covariates, specs,
-                     resolved, mask, NamedTuple(kwargs))
+    resolved = NamedTuple{keys(specs)}(
+        map(
+            (k, f) -> _resolve_field(f, space, k),
+            keys(specs),
+            values(specs)
+        )
+    )
+    return CAProblem(
+        rule, u0, space, ts, p, seed % UInt64, neighbours, covariates, specs,
+        resolved, mask, NamedTuple(kwargs)
+    )
 end
 
 """
@@ -102,16 +112,22 @@ example `remake(prob; seed=2)` for another replicate, or
 `remake(prob; p=(β=0.4,))` for other parameters. `kwargs` replaces the stored
 solver keywords as a whole.
 """
-function SciMLBase.remake(prob::CAProblem; rule=prob.rule, u0=prob.u0, tspan=prob.tspan,
-                          p=prob.p, space=prob.space, seed=prob.seed,
-                          covariates=prob.covariates, fields=nothing, mask=prob.mask,
-                          kwargs=prob.kwargs)
+function SciMLBase.remake(
+        prob::CAProblem; rule = prob.rule, u0 = prob.u0, tspan = prob.tspan,
+        p = prob.p, space = prob.space, seed = prob.seed,
+        covariates = prob.covariates, fields = nothing, mask = prob.mask,
+        kwargs = prob.kwargs
+    )
     user_fields = fields === nothing ?
-                  Base.structdiff(prob.field_specs,
-                                  CellularAutomataCore.fields(prob.rule)) :
-                  fields
-    return CAProblem(rule, u0, tspan, p; space, seed, covariates, fields=user_fields, mask,
-                     kwargs...)
+        Base.structdiff(
+            prob.field_specs,
+            CellularAutomataCore.fields(prob.rule)
+        ) :
+        fields
+    return CAProblem(
+        rule, u0, tspan, p; space, seed, covariates, fields = user_fields, mask,
+        kwargs...
+    )
 end
 
 function Base.show(io::IO, p::CAProblem)
@@ -127,7 +143,7 @@ Build the [`CellContext`](@ref) for cell `I` (with linear cell index `id`) at
 time `t` during a step of `prob` with parameters `p` and optional kernel-field
 values `fields`. Part of the backend interface.
 """
-@inline function cell_context(prob::CAProblem, p, I, t::Integer, id::Integer, fields=(;))
+@inline function cell_context(prob::CAProblem, p, I, t::Integer, id::Integer, fields = (;))
     return CellContext(p, I, Int(t), Int(id), prob.seed, prob.covariates, fields)
 end
 
@@ -146,7 +162,7 @@ time ([`Gillespie`](@ref)). `sol(t)` is the state saved at time `t` and
 `sol[i]` is `sol.u[i]`; [`final_state`](@ref) and [`trajectory`](@ref) are
 conveniences.
 """
-struct CASolution{U,P,A,B,T<:Real} <: SciMLBase.AbstractTimeseriesSolution{U,1,Vector{U}}
+struct CASolution{U, P, A, B, T <: Real} <: SciMLBase.AbstractTimeseriesSolution{U, 1, Vector{U}}
     u::Vector{U}
     t::Vector{T}
     prob::P
@@ -169,9 +185,11 @@ function (sol::CASolution)(t::Real)
     return sol.u[i]
 end
 function Base.show(io::IO, sol::CASolution)
-    return print(io, "CASolution with ", length(sol.u), " saved states at t = ",
-                 isempty(sol.t) ? "[]" : "$(first(sol.t)):…:$(last(sol.t))", ", retcode ",
-                 sol.retcode, " (", sol.prob.rule, ")")
+    return print(
+        io, "CASolution with ", length(sol.u), " saved states at t = ",
+        isempty(sol.t) ? "[]" : "$(first(sol.t)):…:$(last(sol.t))", ", retcode ",
+        sol.retcode, " (", sol.prob.rule, ")"
+    )
 end
 Base.show(io::IO, ::MIME"text/plain", sol::CASolution) = show(io, sol)
 
@@ -213,8 +231,10 @@ interface of a SciML integrator:
   `check_error(integ)`. In continuous time ([`Gillespie`](@ref)) a step is one
   event, or a stop at a time given to `add_tstop!`.
 """
-mutable struct CAIntegrator{Pr<:CAProblem,A<:AbstractScheme,B<:AbstractBackend,S,V,U,C,Pa,
-                            T<:Real}
+mutable struct CAIntegrator{
+        Pr <: CAProblem, A <: AbstractScheme, B <: AbstractBackend, S, V, U, C, Pa,
+        T <: Real,
+    }
     prob::Pr
     alg::A
     backend::B
@@ -238,8 +258,10 @@ end
 function Base.getproperty(integ::CAIntegrator, name::Symbol)
     name === :u || return getfield(integ, name)
     if !getfield(integ, :_fresh)
-        setfield!(integ, :_u,
-                  current_state(getfield(integ, :backend), getfield(integ, :state)))
+        setfield!(
+            integ, :_u,
+            current_state(getfield(integ, :backend), getfield(integ, :state))
+        )
         setfield!(integ, :_fresh, true)
     end
     return getfield(integ, :_u)
@@ -257,8 +279,10 @@ end
 Base.propertynames(::CAIntegrator) = (:u, :t, :p, :prob, :alg, :backend, :retcode)
 
 function Base.show(io::IO, integ::CAIntegrator)
-    return print(io, "CAIntegrator at t = ", integ.t, " (", integ.prob.rule, ", ",
-                 integ.alg, ")")
+    return print(
+        io, "CAIntegrator at t = ", integ.t, " (", integ.prob.rule, ", ",
+        integ.alg, ")"
+    )
 end
 
 """
@@ -323,8 +347,10 @@ end
 Stop the run after the current step, for example from a callback when an
 epidemic dies out; the solution's `retcode` records it.
 """
-function SciMLBase.terminate!(integ::CAIntegrator,
-                              retcode::ReturnCode.T=ReturnCode.Terminated)
+function SciMLBase.terminate!(
+        integ::CAIntegrator,
+        retcode::ReturnCode.T = ReturnCode.Terminated
+    )
     integ.retcode = retcode
     return nothing
 end
@@ -346,7 +372,7 @@ function _discrete_callbacks(cs::CallbackSet)
         throw(ArgumentError("continuous callbacks are not supported: cellular automata have discrete time"))
     return Tuple(cs.discrete_callbacks)
 end
-function _discrete_callbacks(cbs::Union{Tuple,AbstractVector})
+function _discrete_callbacks(cbs::Union{Tuple, AbstractVector})
     return Tuple(Iterators.flatten(map(_discrete_callbacks, cbs)))
 end
 function _discrete_callbacks(cb)
@@ -369,18 +395,22 @@ function _on_grid(d, Δ)
 end
 
 # Continuous time: the saving times after t0, in order, ending with t1 if save_end.
-function _save_times(alg, saveat, (t0, t1), save_end)
-    _continuous(alg) || return Int[]
+function _continuous_save_times(saveat, (t0, t1), save_end)
     ts = if saveat === nothing
         Float64[]
     elseif saveat isa Real
-        Float64[t0 + k * saveat for k in 1:floor(Int, (t1 - t0) / saveat + 1e-9)]
+        Float64[t0 + k * saveat for k in 1:floor(Int, (t1 - t0) / saveat + 1.0e-9)]
     else
         sort!(Float64[s for s in saveat])
     end
     filter!(s -> t0 < s <= t1, ts)
     save_end && (isempty(ts) || last(ts) != t1) && push!(ts, t1)
     return ts
+end
+
+function _save_times(alg, saveat, tspan, save_end)
+    _continuous(alg) || return Int[]
+    return _continuous_save_times(saveat, tspan, save_end)
 end
 
 function _save!(integ::CAIntegrator)
@@ -412,25 +442,29 @@ both are combined, the problem's first.
 Raises [`UnsupportedCombinationError`](@ref) if the backend cannot run the
 scheme.
 """
-function CommonSolve.init(prob::CAProblem,
-                          alg::AbstractScheme=get(prob.kwargs, :alg, Synchronous());
-                          seed=nothing, kwargs...)
-    seed === nothing || (prob = remake(prob; seed=seed))
+function CommonSolve.init(
+        prob::CAProblem,
+        alg::AbstractScheme = get(prob.kwargs, :alg, Synchronous());
+        seed = nothing, kwargs...
+    )
+    seed === nothing || (prob = remake(prob; seed = seed))
     stored = haskey(prob.kwargs, :alg) ?
-             Base.structdiff(prob.kwargs, NamedTuple{(:alg,)}) : prob.kwargs
+        Base.structdiff(prob.kwargs, NamedTuple{(:alg,)}) : prob.kwargs
     if haskey(stored, :callback) && haskey(kwargs, :callback) &&
-       kwargs[:callback] !== nothing
+            kwargs[:callback] !== nothing
         cb = (stored.callback, kwargs[:callback])
-        return _init(prob, alg; stored..., kwargs..., callback=cb)
+        return _init(prob, alg; stored..., kwargs..., callback = cb)
     end
     return _init(prob, alg; stored..., kwargs...)
 end
 
-function _init(prob::CAProblem, alg::AbstractScheme;
-               backend::AbstractBackend=ArrayBackend(), saveat=nothing,
-               save_everystep::Bool=saveat === nothing && !_continuous(alg),
-               save_start::Bool=true, save_end::Bool=true, callback=nothing)
-    _continuous(alg) || prob.tspan isa Tuple{Int,Int} ||
+function _init(
+        prob::CAProblem, alg::AbstractScheme;
+        backend::AbstractBackend = ArrayBackend(), saveat = nothing,
+        save_everystep::Bool = saveat === nothing && !_continuous(alg),
+        save_start::Bool = true, save_end::Bool = true, callback = nothing
+    )
+    _continuous(alg) || prob.tspan isa Tuple{Int, Int} ||
         throw(ArgumentError("$alg advances in whole steps, but tspan is $(prob.tspan); give integer times or solve with Gillespie()"))
     supports(backend, alg) ||
         throw(UnsupportedCombinationError(sprint(show, backend), sprint(show, alg)))
@@ -442,11 +476,49 @@ function _init(prob::CAProblem, alg::AbstractScheme;
     st = allocate_state(backend, prob, alg)
     u = current_state(backend, st)
     cbs = _discrete_callbacks(callback)
-    T = _continuous(alg) ? Float64 : Int
-    integ = CAIntegrator(prob, alg, backend, st, T(prob.tspan[1]), prob.p, saveat,
-                         save_everystep, save_end, typeof(u)[], T[], cbs,
-                         ReturnCode.Default, u, true, false, T[],
-                         _save_times(alg, saveat, prob.tspan, save_end))
+    integ = if _continuous(alg)
+        CAIntegrator(
+            prob,
+            alg,
+            backend,
+            st,
+            Float64(prob.tspan[1]),
+            prob.p,
+            saveat,
+            save_everystep,
+            save_end,
+            typeof(u)[],
+            Float64[],
+            cbs,
+            ReturnCode.Default,
+            u,
+            true,
+            false,
+            Float64[],
+            _continuous_save_times(saveat, prob.tspan, save_end),
+        )
+    else
+        CAIntegrator(
+            prob,
+            alg,
+            backend,
+            st,
+            Int(prob.tspan[1]),
+            prob.p,
+            saveat,
+            save_everystep,
+            save_end,
+            typeof(u)[],
+            Int[],
+            cbs,
+            ReturnCode.Default,
+            u,
+            true,
+            false,
+            Int[],
+            Int[],
+        )
+    end
     for cb in cbs
         cb.initialize(cb, integ.u, integ.t, integ)
     end
@@ -470,7 +542,7 @@ function _apply_callbacks!(integ::CAIntegrator)
     return nothing
 end
 
-function CommonSolve.step!(integ::CAIntegrator, n::Integer=1)
+function CommonSolve.step!(integ::CAIntegrator, n::Integer = 1)
     for _ in 1:n
         _finished(integ) && break
         _sync!(integ)
@@ -516,8 +588,10 @@ function CommonSolve.solve!(integ::CAIntegrator)
         cb.finalize(cb, integ.u, integ.t, integ)
     end
     integ.retcode == ReturnCode.Default && (integ.retcode = ReturnCode.Success)
-    return CASolution(integ.sol_u, integ.sol_t, integ.prob, integ.alg, integ.backend,
-                      integ.retcode)
+    return CASolution(
+        integ.sol_u, integ.sol_t, integ.prob, integ.alg, integ.backend,
+        integ.retcode
+    )
 end
 
 """
@@ -527,8 +601,10 @@ Restart an integrator from `u0` at time `t0`, discarding its saved states and
 rerunning the callbacks' `initialize`. The random numbers restart too, so
 reinitialising with the same `u0` and `t0` replays the run.
 """
-function SciMLBase.reinit!(integ::CAIntegrator, u0=integ.prob.u0;
-                           t0::Real=integ.prob.tspan[1])
+function SciMLBase.reinit!(
+        integ::CAIntegrator, u0 = integ.prob.u0;
+        t0::Real = integ.prob.tspan[1]
+    )
     _check_shape(u0, integ.prob.space)
     set_state!(integ.backend, integ.state, u0)
     setfield!(integ, :t, convert(typeof(integ.t), t0))
@@ -536,9 +612,13 @@ function SciMLBase.reinit!(integ::CAIntegrator, u0=integ.prob.u0;
     empty!(getfield(integ, :_tstops))
     saves = getfield(integ, :_saves)
     empty!(saves)
-    append!(saves,
-            _save_times(integ.alg, integ.saveat, (integ.t, integ.prob.tspan[2]),
-                        integ.save_end))
+    append!(
+        saves,
+        _save_times(
+            integ.alg, integ.saveat, (integ.t, integ.prob.tspan[2]),
+            integ.save_end
+        )
+    )
     setfield!(integ, :_fresh, false)
     setfield!(integ, :_modified, false)
     integ.retcode = ReturnCode.Default
@@ -584,9 +664,11 @@ julia> sol.t
  10
 ```
 """
-function CommonSolve.solve(prob::CAProblem,
-                           alg::AbstractScheme=get(prob.kwargs, :alg, Synchronous());
-                           kwargs...)
+function CommonSolve.solve(
+        prob::CAProblem,
+        alg::AbstractScheme = get(prob.kwargs, :alg, Synchronous());
+        kwargs...
+    )
     return solve!(init(prob, alg; kwargs...))
 end
 
@@ -614,10 +696,14 @@ trajectory its own seed ([`seed_trajectory`](@ref)). Solve it with
 `prob_func(prob, ctx)` and `output_func(sol, ctx)` functions receive SciMLBase's
 `EnsembleContext` (`ctx.sim_id`, `ctx.sim_seed`).
 """
-function SciMLBase.EnsembleProblem(prob::CAProblem; prob_func=seed_trajectory,
-                                   safetycopy::Bool=false, kwargs...)
-    return invoke(SciMLBase.EnsembleProblem, Tuple{Any}, prob; prob_func, safetycopy,
-                  kwargs...)
+function SciMLBase.EnsembleProblem(
+        prob::CAProblem; prob_func = seed_trajectory,
+        safetycopy::Bool = false, kwargs...
+    )
+    return invoke(
+        SciMLBase.EnsembleProblem, Tuple{Any}, prob; prob_func, safetycopy,
+        kwargs...
+    )
 end
 
 # ------------------------------------------------------------------ callbacks
@@ -631,8 +717,10 @@ time to `t0 + phase + k Δt` (`k ≥ 1`), and also at the start if
 ([`Gillespie`](@ref)) `Δt` and `phase` may be real, and the run stops at exactly
 those times.
 """
-function PeriodicCallback(affect!, Δt::Real; initial_affect::Bool=false,
-                          phase::Real=0)
+function PeriodicCallback(
+        affect!, Δt::Real; initial_affect::Bool = false,
+        phase::Real = 0
+    )
     Δt > 0 || throw(ArgumentError("Δt must be positive, got $Δt"))
     condition = function (u, t, integ)
         d = t - integ.prob.tspan[1] - phase
@@ -641,7 +729,7 @@ function PeriodicCallback(affect!, Δt::Real; initial_affect::Bool=false,
     initialize = function (c, u, t, integ)
         t0, t1 = integ.prob.tspan
         if integ.t isa AbstractFloat
-            for k in 1:floor(Int, (t1 - t0 - phase) / Δt + 1e-9)
+            for k in 1:floor(Int, (t1 - t0 - phase) / Δt + 1.0e-9)
                 SciMLBase.add_tstop!(integ, t0 + phase + k * Δt)
             end
         end
@@ -653,7 +741,7 @@ function PeriodicCallback(affect!, Δt::Real; initial_affect::Bool=false,
         end
         return nothing
     end
-    return DiscreteCallback(condition, affect!; initialize, save_positions=(false, false))
+    return DiscreteCallback(condition, affect!; initialize, save_positions = (false, false))
 end
 
 """
@@ -670,8 +758,10 @@ function PresetTimeCallback(tstops, affect!)
         u_modified!(integ, false)
         return nothing
     end
-    return DiscreteCallback((u, t, integ) -> t in times, affect!; initialize,
-                            save_positions=(false, false))
+    return DiscreteCallback(
+        (u, t, integ) -> t in times, affect!; initialize,
+        save_positions = (false, false)
+    )
 end
 
 """
@@ -680,11 +770,11 @@ end
 Storage for [`SavingCallback`](@ref): times `t::Vector{tType}` and values
 `saveval::Vector{sType}`; as in DiffEqCallbacks.jl.
 """
-struct SavedValues{T,S}
+struct SavedValues{T, S}
     t::Vector{T}
     saveval::Vector{S}
 end
-SavedValues(::Type{T}, ::Type{S}) where {T,S} = SavedValues{T,S}(T[], S[])
+SavedValues(::Type{T}, ::Type{S}) where {T, S} = SavedValues{T, S}(T[], S[])
 
 """
     SavingCallback(save_func, saved_values::SavedValues; saveat=nothing, save_start=true)
@@ -694,8 +784,10 @@ at the start and after every step (or every `saveat` steps, or at the times in
 `saveat`): a cheap way to record a summary, such as the number of infected
 cells, without saving whole states. As in DiffEqCallbacks.jl.
 """
-function SavingCallback(save_func, saved::SavedValues; saveat=nothing,
-                        save_start::Bool=true)
+function SavingCallback(
+        save_func, saved::SavedValues; saveat = nothing,
+        save_start::Bool = true
+    )
     function record!(integ)
         push!(saved.t, integ.t)
         push!(saved.saveval, save_func(integ.u, integ.t, integ))
@@ -710,13 +802,13 @@ function SavingCallback(save_func, saved::SavedValues; saveat=nothing,
         if integ.t isa AbstractFloat && saveat !== nothing
             t0, t1 = integ.prob.tspan
             times = saveat isa Real ?
-                    (t0 + k * saveat for k in 1:floor(Int, (t1 - t0) / saveat + 1e-9)) :
-                    saveat
+                (t0 + k * saveat for k in 1:floor(Int, (t1 - t0) / saveat + 1.0e-9)) :
+                saveat
             foreach(s -> SciMLBase.add_tstop!(integ, s), times)
         end
         save_start && record!(integ)
         u_modified!(integ, false)
         return nothing
     end
-    return DiscreteCallback(condition, record!; initialize, save_positions=(false, false))
+    return DiscreteCallback(condition, record!; initialize, save_positions = (false, false))
 end

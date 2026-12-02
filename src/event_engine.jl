@@ -40,8 +40,10 @@ mutable struct _Groups
     since::Int                      # events since the totals were summed afresh
 end
 function _Groups(n)
-    return _Groups(zeros(_CR_GROUPS), [Int[] for _ in 1:_CR_GROUPS], zeros(Int, n),
-                   zeros(Int, n), Int[], zeros(Int, _CR_GROUPS), 0)
+    return _Groups(
+        zeros(_CR_GROUPS), [Int[] for _ in 1:_CR_GROUPS], zeros(Int, n),
+        zeros(Int, n), Int[], zeros(Int, _CR_GROUPS), 0
+    )
 end
 
 function _group_remove!(G::_Groups, id, old)
@@ -97,13 +99,13 @@ end
 # The group totals summed afresh from the rates, so that rounding does not accumulate.
 function _resum_groups!(G::_Groups, rates)
     for g in G.active
-        G.sums[g] = sum(i -> rates[i], G.members[g]; init=0.0)
+        G.sums[g] = sum(i -> rates[i], G.members[g]; init = 0.0)
     end
     G.since = 0
     return nothing
 end
 
-mutable struct _EventState{U,I,P,F,C,Z,ZC,G}
+mutable struct _EventState{U, I, P, F, C, Z, ZC, G}
     u::U
     cells::Vector{I}
     dep_ptr::Vector{Int}      # dependents of cell j: deps[dep_ptr[j]:(dep_ptr[j + 1] - 1)]
@@ -177,19 +179,23 @@ function _event_state(prob, alg::Gillespie)
     dims = size(prob.space)
     caches = map(rf -> rf.fft ? _fft_cache(rf, dims) : nothing, prob.fields)
     counts = map(_ -> zeros(Int32, dims), prob.fields)
-    count_caches = map(rf -> rf.fft ? _fft_cache(_unit_weights(rf), dims) : nothing,
-                       prob.fields)
-    return _EventState(_copy_state(prob.u0), cs, ptr, deps, zeros(n),
-                       nrm ? fill(Inf, n) : Float64[], held, zeros(Int, n),
-                       nrm ? collect(1:n) : Int[], nrm ? collect(1:n) : Int[], 0, true,
-                       prob.p, 0, _field_buffers(prob), caches, counts, count_caches,
-                       zeros(Int, n), 0, Int[], 0,
-                       alg.method === :composition_rejection ? _Groups(n) : nothing)
+    count_caches = map(
+        rf -> rf.fft ? _fft_cache(_unit_weights(rf), dims) : nothing,
+        prob.fields
+    )
+    return _EventState(
+        _copy_state(prob.u0), cs, ptr, deps, zeros(n),
+        nrm ? fill(Inf, n) : Float64[], held, zeros(Int, n),
+        nrm ? collect(1:n) : Int[], nrm ? collect(1:n) : Int[], 0, true,
+        prob.p, 0, _field_buffers(prob), caches, counts, count_caches,
+        zeros(Int, n), 0, Int[], 0,
+        alg.method === :composition_rejection ? _Groups(n) : nothing
+    )
 end
 
 allocate_state(::ArrayBackend, prob, alg::Gillespie) = _event_state(prob, alg)
 allocate_state(::ReferenceBackend, prob, alg::Gillespie) = _event_state(prob, alg)
-supports(::Union{ArrayBackend,ReferenceBackend}, ::Gillespie) = true
+supports(::Union{ArrayBackend, ReferenceBackend}, ::Gillespie) = true
 
 current_state(::AbstractBackend, st::_EventState) = _copy_state(st.u)
 function set_state!(::AbstractBackend, st::_EventState, u)
@@ -299,13 +305,17 @@ end
 # ------------------------------------------------------------------ kernel fields
 
 function _unit_weights(rf::_ResolvedField)
-    return _ResolvedField(rf.source, rf.offsets, ones(Float64, length(rf.weights)), rf.fft,
-                          rf.radius)
+    return _ResolvedField(
+        rf.source, rf.offsets, ones(Float64, length(rf.weights)), rf.fft,
+        rf.radius
+    )
 end
 
 function _compute_fields!(st::_EventState, prob)
-    foreach(values(prob.fields), values(st.fieldvals), values(st.caches), values(st.counts),
-            values(st.count_caches)) do rf, out, cache, cnt, ccache
+    foreach(
+        values(prob.fields), values(st.fieldvals), values(st.caches), values(st.counts),
+        values(st.count_caches)
+    ) do rf, out, cache, cnt, ccache
         dims = size(prob.space)
         if rf.fft
             T = eltype(rf.weights)
@@ -365,8 +375,10 @@ end
 # Call f(I) for every cell I that reads cell J through the offset o (J = I + o after the
 # boundary conditions).
 function _foreach_reader(f, space::Lattice{N}, J::CartesianIndex{N}, o) where {N}
-    cands = ntuple(d -> _axis_readers(space.boundaries[d], J[d], o[d], space.dims[d]),
-                   Val(N))
+    cands = ntuple(
+        d -> _axis_readers(space.boundaries[d], J[d], o[d], space.dims[d]),
+        Val(N)
+    )
     return _foreach_combination(f, cands, ())
 end
 
@@ -421,7 +433,7 @@ function _next_event(st::_EventState, prob, t)
         return st.next[id], id
     end
     st.groups === nothing || return _next_event_cr(st, st.groups, prob, t)
-    total = sum(st.rates; init=0.0)
+    total = sum(st.rates; init = 0.0)
     total > 0 || return Inf, 0
     u1, u2 = _unit_draws(prob.seed, 0, st.ndraws)
     st.ndraws += 1
@@ -452,7 +464,7 @@ function _next_event_cr(st::_EventState, G::_Groups, prob, t)
     x = u2 * total
     g = G.active[end]
     for h in G.active
-        x < G.sums[h] && (g=h; break)
+        x < G.sums[h] && (g = h; break)
         x -= G.sums[h]
     end
     # a member, uniformly, accepted with probability rate / 2^(e+1)
@@ -466,6 +478,7 @@ function _next_event_cr(st::_EventState, G::_Groups, prob, t)
             return t + _exponential(u1) / total, id
         j += 1
     end
+    return
 end
 
 function _fire!(st::_EventState, prob, p, id, t)
@@ -583,7 +596,7 @@ function _event_step!(integ::CAIntegrator)
     return nothing
 end
 
-function CommonSolve.step!(integ::CAIntegrator{<:CAProblem,<:Gillespie}, n::Integer=1)
+function CommonSolve.step!(integ::CAIntegrator{<:CAProblem, <:Gillespie}, n::Integer = 1)
     for _ in 1:n
         _finished(integ) && break
         _event_step!(integ)
@@ -591,14 +604,14 @@ function CommonSolve.step!(integ::CAIntegrator{<:CAProblem,<:Gillespie}, n::Inte
     return integ
 end
 
-function _run!(integ::CAIntegrator{<:CAProblem,<:Gillespie})
+function _run!(integ::CAIntegrator{<:CAProblem, <:Gillespie})
     while !_finished(integ)
         _event_step!(integ)
     end
     return nothing
 end
 
-function SciMLBase.add_tstop!(integ::CAIntegrator{<:CAProblem,<:Gillespie}, t)
+function SciMLBase.add_tstop!(integ::CAIntegrator{<:CAProblem, <:Gillespie}, t)
     t > integ.t || return nothing
     tstops = getfield(integ, :_tstops)
     s = Float64(t)

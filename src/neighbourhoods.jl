@@ -20,7 +20,7 @@ dimension: 8 cells in two dimensions at radius 1, 24 at radius 2.
 """
 struct Moore <: AbstractNeighbourhood
     radius::Int
-    function Moore(radius::Integer=1)
+    function Moore(radius::Integer = 1)
         radius >= 1 || throw(ArgumentError("Moore radius must be at least 1, got $radius"))
         return new(radius)
     end
@@ -34,7 +34,7 @@ dimension: 4 cells in two dimensions at radius 1, 12 at radius 2.
 """
 struct VonNeumann <: AbstractNeighbourhood
     radius::Int
-    function VonNeumann(radius::Integer=1)
+    function VonNeumann(radius::Integer = 1)
         radius >= 1 ||
             throw(ArgumentError("von Neumann radius must be at least 1, got $radius"))
         return new(radius)
@@ -49,7 +49,7 @@ radius 1, 18 at radius 2.
 """
 struct Hexagonal <: AbstractNeighbourhood
     radius::Int
-    function Hexagonal(radius::Integer=1)
+    function Hexagonal(radius::Integer = 1)
         radius >= 1 ||
             throw(ArgumentError("hexagonal radius must be at least 1, got $radius"))
         return new(radius)
@@ -76,17 +76,17 @@ julia> collect(Offsets((-1, 0), (1, 0)))
  CartesianIndex(1, 0)
 ```
 """
-struct Offsets{N,M} <: AbstractNeighbourhood
-    offsets::NTuple{M,CartesianIndex{N}}
-    function Offsets(offsets::Tuple{CartesianIndex{N},Vararg{CartesianIndex{N}}}) where {N}
+struct Offsets{N, M} <: AbstractNeighbourhood
+    offsets::NTuple{M, CartesianIndex{N}}
+    function Offsets(offsets::Tuple{CartesianIndex{N}, Vararg{CartesianIndex{N}}}) where {N}
         any(o -> all(iszero, Tuple(o)), offsets) &&
             throw(ArgumentError("the zero offset (the centre cell) cannot be a neighbour"))
         allunique(offsets) || throw(ArgumentError("offsets must be unique"))
-        return new{N,length(offsets)}(offsets)
+        return new{N, length(offsets)}(offsets)
     end
 end
 Offsets(o::CartesianIndex, os::CartesianIndex...) = Offsets((o, os...))
-function Offsets(o::Tuple{Integer,Vararg{Integer}}, os::Tuple{Integer,Vararg{Integer}}...)
+function Offsets(o::Tuple{Integer, Vararg{Integer}}, os::Tuple{Integer, Vararg{Integer}}...)
     return Offsets(map(CartesianIndex, (o, os...)))
 end
 function Offsets(offsets::AbstractVector)
@@ -96,7 +96,7 @@ end
 Offsets() = throw(ArgumentError("a neighbourhood needs at least one offset"))
 Offsets(::Tuple{}) = Offsets()
 
-Base.length(::Offsets{N,M}) where {N,M} = M
+Base.length(::Offsets{N, M}) where {N, M} = M
 Base.eltype(::Type{<:Offsets{N}}) where {N} = CartesianIndex{N}
 Base.iterate(o::Offsets, i...) = iterate(o.offsets, i...)
 Base.show(io::IO, o::Offsets) = print(io, "Offsets", map(Tuple, o.offsets))
@@ -117,14 +117,18 @@ The neighbourhood a rule uses when it does not name one: `Moore(1)` on a square
 lattice, `Hexagonal(1)` on a hexagonal one and `GraphNeighbours()` on a
 [`GraphSpace`](@ref).
 """
-default_neighbourhood(::Lattice{N,Square}) where {N} = Moore(1)
-default_neighbourhood(::Lattice{2,Hex}) = Hexagonal(1)
+default_neighbourhood(::Lattice{N, Square}) where {N} = Moore(1)
+default_neighbourhood(::Lattice{2, Hex}) = Hexagonal(1)
 default_neighbourhood(::GraphSpace) = GraphNeighbours()
 
 function _offsets_where(pred, N, r)
-    return Offsets(Tuple(I
-                         for I in CartesianIndices(ntuple(_ -> (-r):r, N))
-                         if !all(iszero, Tuple(I)) && pred(Tuple(I))))
+    return Offsets(
+        Tuple(
+            I
+                for I in CartesianIndices(ntuple(_ -> (-r):r, N))
+                if !all(iszero, Tuple(I)) && pred(Tuple(I))
+        )
+    )
 end
 
 function _incompatible(nbhd, space, msg)
@@ -145,22 +149,26 @@ julia> neighbourhood_offsets(VonNeumann(1), Torus(8, 8))
 Offsets((0, -1), (-1, 0), (1, 0), (0, 1))
 ```
 """
-function neighbourhood_offsets(n::Moore, s::Lattice{N,Square}) where {N}
+function neighbourhood_offsets(n::Moore, s::Lattice{N, Square}) where {N}
     return _offsets_where(_ -> true, N, n.radius)
 end
-function neighbourhood_offsets(n::VonNeumann, s::Lattice{N,Square}) where {N}
+function neighbourhood_offsets(n::VonNeumann, s::Lattice{N, Square}) where {N}
     return _offsets_where(o -> sum(abs, o) <= n.radius, N, n.radius)
 end
-function neighbourhood_offsets(n::Hexagonal, s::Lattice{2,Hex})
-    return _offsets_where(o -> max(abs(o[1]), abs(o[2]), abs(o[1] + o[2])) <= n.radius, 2,
-                          n.radius)
+function neighbourhood_offsets(n::Hexagonal, s::Lattice{2, Hex})
+    return _offsets_where(
+        o -> max(abs(o[1]), abs(o[2]), abs(o[1] + o[2])) <= n.radius, 2,
+        n.radius
+    )
 end
 neighbourhood_offsets(n::Offsets{N}, ::Lattice{N}) where {N} = n
-function neighbourhood_offsets(n::Offsets{M}, s::Lattice{N}) where {M,N}
-    return _incompatible(n, s,
-                         "offsets are $M-dimensional but the lattice is $N-dimensional")
+function neighbourhood_offsets(n::Offsets{M}, s::Lattice{N}) where {M, N}
+    return _incompatible(
+        n, s,
+        "offsets are $M-dimensional but the lattice is $N-dimensional"
+    )
 end
-function neighbourhood_offsets(n::Union{Moore,VonNeumann}, s::Lattice{2,Hex})
+function neighbourhood_offsets(n::Union{Moore, VonNeumann}, s::Lattice{2, Hex})
     return _incompatible(n, s, "use Hexagonal(r) or Offsets on a hexagonal grid")
 end
 function neighbourhood_offsets(n::Hexagonal, s::Lattice)
@@ -187,12 +195,16 @@ Raises [`IncompatibleSpaceError`](@ref) when the neighbourhood does not fit the
 space.
 """
 function resolve_neighbourhood(::Nothing, space)
-    return resolve_neighbourhood(default_neighbourhood(space),
-                                 space)
+    return resolve_neighbourhood(
+        default_neighbourhood(space),
+        space
+    )
 end
 function resolve_neighbourhood(n::AbstractNeighbourhood, space::Lattice)
-    return neighbourhood_offsets(n,
-                                 space)
+    return neighbourhood_offsets(
+        n,
+        space
+    )
 end
 resolve_neighbourhood(::GraphNeighbours, ::GraphSpace) = GraphNeighbours()
 function resolve_neighbourhood(n::AbstractNeighbourhood, space::GraphSpace)

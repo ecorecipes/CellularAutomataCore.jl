@@ -19,7 +19,7 @@ function confusion_counts(predicted::AbstractArray{Bool}, observed::AbstractArra
     tp = count(predicted .& observed)
     fp = count(predicted .& .!observed)
     fn = count(.!predicted .& observed)
-    return (tp=tp, fp=fp, fn=fn, tn=length(observed) - tp - fp - fn)
+    return (tp = tp, fp = fp, fn = fn, tn = length(observed) - tp - fp - fn)
 end
 
 """
@@ -45,7 +45,7 @@ function cohens_kappa(predicted::AbstractArray, observed::AbstractArray)
     n > 0 || throw(ArgumentError("cohens_kappa: empty maps"))
     po = count(predicted .== observed) / n
     cp, co = state_counts(predicted), state_counts(observed)
-    pe = sum(get(cp, k, 0) * v for (k, v) in co; init=0) / n^2
+    pe = sum(get(cp, k, 0) * v for (k, v) in co; init = 0) / n^2
     pe == 1 && return po == 1 ? 1.0 : 0.0
     return (po - pe) / (1 - pe)
 end
@@ -101,8 +101,10 @@ the number that changed in either (the figure of merit of land-change models
 [Pontius2008](@cite)). 1 means every change was predicted and no other; 0 means
 no overlap.
 """
-function figure_of_merit(initial::AbstractArray, predicted::AbstractArray,
-                         observed::AbstractArray)
+function figure_of_merit(
+        initial::AbstractArray, predicted::AbstractArray,
+        observed::AbstractArray
+    )
     _same_size(initial, predicted, "figure_of_merit")
     _same_size(initial, observed, "figure_of_merit")
     cp = predicted .!= initial

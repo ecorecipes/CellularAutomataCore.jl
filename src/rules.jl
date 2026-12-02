@@ -48,8 +48,12 @@ _rule_name(r) = sprint(show, r)
 
 function _check_values(rule, u0, allowed, msg)
     u0 isa AbstractArray ||
-        throw(InvalidStateError(_rule_name(rule), nothing, nothing,
-                                "this rule needs a single-layer state, not a NamedTuple of layers"))
+        throw(
+        InvalidStateError(
+            _rule_name(rule), nothing, nothing,
+            "this rule needs a single-layer state, not a NamedTuple of layers"
+        )
+    )
     for I in eachindex(IndexCartesian(), u0)
         v = u0[I]
         v in allowed || throw(InvalidStateError(_rule_name(rule), I, v, msg))
@@ -86,13 +90,15 @@ julia> u
  0  0  0
 ```
 """
-struct LocalRule{F,N,S} <: AbstractRule
+struct LocalRule{F, N, S} <: AbstractRule
     f::F
     neighbourhood::N
     states::S
 end
-function LocalRule(f, neighbourhood::Union{Nothing,AbstractNeighbourhood}=nothing;
-                   states=nothing)
+function LocalRule(
+        f, neighbourhood::Union{Nothing, AbstractNeighbourhood} = nothing;
+        states = nothing
+    )
     return LocalRule(f, neighbourhood, states)
 end
 
@@ -121,7 +127,7 @@ function _digits_table(code::Integer, k::Int, n::Int, what)
     big(code) < big(k)^n ||
         throw(ArgumentError("$what code $code is out of range for $k states: it must be below $k^$n"))
     k <= 256 || throw(ArgumentError("at most 256 states are supported, got $k"))
-    return UInt8.(digits(big(code); base=k, pad=n))
+    return UInt8.(digits(big(code); base = k, pad = n))
 end
 
 """
@@ -142,7 +148,7 @@ julia> sol.u[end]'
  0  1  0  0  0  1  0
 ```
 """
-struct Wolfram{V<:AbstractVector{UInt8}} <: AbstractRule
+struct Wolfram{V <: AbstractVector{UInt8}} <: AbstractRule
     states::Int
     left::Int
     right::Int
@@ -151,8 +157,8 @@ end
 Adapt.@adapt_structure Wolfram
 
 # The code number is the table read as a base-`states` number (digit i = table[i + 1]).
-_code(table, k) = foldr((d, acc) -> acc * k + d, big.(table); init=big(0))
-function Wolfram(code::Integer; states::Integer=2, radius=1)
+_code(table, k) = foldr((d, acc) -> acc * k + d, big.(table); init = big(0))
+function Wolfram(code::Integer; states::Integer = 2, radius = 1)
     states >= 2 || throw(ArgumentError("a rule needs at least 2 states, got $states"))
     l, r = radius isa Integer ? (radius, radius) : Tuple(radius)
     (l >= 0 && r >= 0 && l + r >= 1) ||
@@ -186,8 +192,10 @@ function Base.show(io::IO, r::Wolfram)
     print(io, "Wolfram(", _code(Vector(r.table), r.states))
     r.states == 2 || print(io, "; states=", r.states)
     r.left == r.right == 1 ||
-        print(io, r.states == 2 ? "; " : ", ", "radius=",
-              r.left == r.right ? r.left : (r.left, r.right))
+        print(
+        io, r.states == 2 ? "; " : ", ", "radius=",
+        r.left == r.right ? r.left : (r.left, r.right)
+    )
     return print(io, ")")
 end
 
@@ -199,18 +207,20 @@ cell is the digit of `code` (in base `states`) at the position given by the sum
 of the states in the window `-radius:radius`, centre included. Runs on
 one-dimensional lattices.
 """
-struct Totalistic{V<:AbstractVector{UInt8}} <: AbstractRule
+struct Totalistic{V <: AbstractVector{UInt8}} <: AbstractRule
     states::Int
     radius::Int
     table::V
 end
 Adapt.@adapt_structure Totalistic
-function Totalistic(code::Integer; states::Integer=2, radius::Integer=1)
+function Totalistic(code::Integer; states::Integer = 2, radius::Integer = 1)
     states >= 2 || throw(ArgumentError("a rule needs at least 2 states, got $states"))
     radius >= 1 || throw(ArgumentError("radius must be at least 1, got $radius"))
     n = (2radius + 1) * (states - 1) + 1
-    return Totalistic(states, radius,
-                      _digits_table(code, states, n, "totalistic"))
+    return Totalistic(
+        states, radius,
+        _digits_table(code, states, n, "totalistic")
+    )
 end
 
 function neighbourhood(r::Totalistic)
@@ -230,9 +240,11 @@ function validate_state(r::Totalistic, u0)
 end
 
 function Base.show(io::IO, r::Totalistic)
-    return print(io, "Totalistic(", _code(Vector(r.table), r.states), "; states=", r.states,
-                 ", radius=", r.radius,
-                 ")")
+    return print(
+        io, "Totalistic(", _code(Vector(r.table), r.states), "; states=", r.states,
+        ", radius=", r.radius,
+        ")"
+    )
 end
 
 # ------------------------------------------------------------------ Life-like and Generations
@@ -246,14 +258,16 @@ Named [`Life`](@ref) rules: `:conway` (B3/S23), `:highlife` (B36/S23), `:seeds`
 `:thirty_four` (B34/S34), `:life_without_death` (B3/S012345678) and `:maze`
 (B3/S12345).
 """
-const LIFE_PRESETS = Dict{Symbol,String}(:conway => "B3/S23", :highlife => "B36/S23",
-                                         :seeds => "B2/S", :day_and_night => "B3678/S34678",
-                                         :morley => "B368/S245", :two_by_two => "B36/S125",
-                                         :replicator => "B1357/S1357",
-                                         :diamoeba => "B35678/S5678",
-                                         :thirty_four => "B34/S34",
-                                         :life_without_death => "B3/S012345678",
-                                         :maze => "B3/S12345")
+const LIFE_PRESETS = Dict{Symbol, String}(
+    :conway => "B3/S23", :highlife => "B36/S23",
+    :seeds => "B2/S", :day_and_night => "B3678/S34678",
+    :morley => "B368/S245", :two_by_two => "B36/S125",
+    :replicator => "B1357/S1357",
+    :diamoeba => "B35678/S5678",
+    :thirty_four => "B34/S34",
+    :life_without_death => "B3/S012345678",
+    :maze => "B3/S12345"
+)
 
 """
     GENERATIONS_PRESETS
@@ -261,8 +275,10 @@ const LIFE_PRESETS = Dict{Symbol,String}(:conway => "B3/S23", :highlife => "B36/
 Named [`Generations`](@ref) rules: `:brians_brain` (B2/S/C3) and `:star_wars`
 (B2/S345/C4).
 """
-const GENERATIONS_PRESETS = Dict{Symbol,String}(:brians_brain => "B2/S/C3",
-                                                :star_wars => "B2/S345/C4")
+const GENERATIONS_PRESETS = Dict{Symbol, String}(
+    :brians_brain => "B2/S/C3",
+    :star_wars => "B2/S345/C4"
+)
 
 function _mask(counts, rule)
     m = UInt64(0)
@@ -299,15 +315,19 @@ _small_counts(r) = all(<=(8), _counts(r.birth)) && all(<=(8), _counts(r.survive)
 function _countsexpr(m::UInt64)
     parts = split(replace(_digitstring(m), ".." => ":"), ",")
     return length(parts) == 1 ?
-           (occursin(':', parts[1]) ? parts[1] : "[" * parts[1] * "]") :
-           "[" * join(parts, "; ") * "]"
+        (occursin(':', parts[1]) ? parts[1] : "[" * parts[1] * "]") :
+        "[" * join(parts, "; ") * "]"
 end
 
 function _parse_digits(s::AbstractString, rule::AbstractString)
     for ch in s
         '0' <= ch <= '8' ||
-            throw(RuleParseError(String(rule),
-                                 "neighbour counts in a rule string are digits 0 to 8, got '$ch'"))
+            throw(
+            RuleParseError(
+                String(rule),
+                "neighbour counts in a rule string are digits 0 to 8, got '$ch'"
+            )
+        )
     end
     return [ch - '0' for ch in s]
 end
@@ -317,16 +337,26 @@ function _parse_rule(str::AbstractString)
     s = uppercase(replace(str, r"\s" => ""))
     m = match(r"^B([0-9]*)/?S([0-9]*)(?:/C?([0-9]+))?$", s)
     if m !== nothing
-        c = m.captures[3] === nothing ? nothing : parse(Int, m.captures[3])
-        return _parse_digits(m.captures[1], str), _parse_digits(m.captures[2], str), c
+        b_str, s_str, c_str = m.captures[1], m.captures[2], m.captures[3]
+        if b_str !== nothing && s_str !== nothing
+            c = c_str === nothing ? nothing : parse(Int, c_str)
+            return _parse_digits(b_str, str), _parse_digits(s_str, str), c
+        end
     end
     m = match(r"^([0-9]*)/([0-9]*)(?:/([0-9]+))?$", s)  # S/B or S/B/C
     if m !== nothing
-        c = m.captures[3] === nothing ? nothing : parse(Int, m.captures[3])
-        return _parse_digits(m.captures[2], str), _parse_digits(m.captures[1], str), c
+        s_str, b_str, c_str = m.captures[1], m.captures[2], m.captures[3]
+        if b_str !== nothing && s_str !== nothing
+            c = c_str === nothing ? nothing : parse(Int, c_str)
+            return _parse_digits(b_str, str), _parse_digits(s_str, str), c
+        end
     end
-    return throw(RuleParseError(String(str),
-                                "expected B/S notation such as \"B3/S23\" or S/B notation such as \"23/3\""))
+    return throw(
+        RuleParseError(
+            String(str),
+            "expected B/S notation such as \"B3/S23\" or S/B notation such as \"23/3\"",
+        ),
+    )
 end
 
 """
@@ -356,19 +386,23 @@ struct Life{N} <: AbstractRule
     survive::UInt64
     neighbourhood::N
 end
-function Life(rule::AbstractString="B3/S23"; neighbourhood=nothing)
+function Life(rule::AbstractString = "B3/S23"; neighbourhood = nothing)
     b, s, c = _parse_rule(rule)
     c === nothing || c == 2 ||
-        throw(RuleParseError(String(rule),
-                             "a Life rule has two states; use Generations for C$c"))
+        throw(
+        RuleParseError(
+            String(rule),
+            "a Life rule has two states; use Generations for C$c"
+        )
+    )
     return Life(_mask(b, rule), _mask(s, rule), neighbourhood)
 end
-function Life(preset::Symbol; neighbourhood=nothing)
+function Life(preset::Symbol; neighbourhood = nothing)
     haskey(LIFE_PRESETS, preset) ||
         throw(ArgumentError("unknown Life preset :$preset; known presets are $(sort(collect(keys(LIFE_PRESETS))))"))
     return Life(LIFE_PRESETS[preset]; neighbourhood)
 end
-function Life(birth, survive; neighbourhood=nothing)
+function Life(birth, survive; neighbourhood = nothing)
     return Life(_mask(birth, "Life"), _mask(survive, "Life"), neighbourhood)
 end
 
@@ -427,15 +461,19 @@ struct Generations{N} <: AbstractRule
     states::Int
     neighbourhood::N
 end
-function Generations(rule::AbstractString; neighbourhood=nothing)
+function Generations(rule::AbstractString; neighbourhood = nothing)
     b, s, c = _parse_rule(rule)
-    c === nothing && throw(RuleParseError(String(rule),
-                                          "a Generations rule needs a state count, as in \"B2/S/C3\""))
+    c === nothing && throw(
+        RuleParseError(
+            String(rule),
+            "a Generations rule needs a state count, as in \"B2/S/C3\""
+        )
+    )
     c >= 2 ||
         throw(RuleParseError(String(rule), "a Generations rule needs at least 2 states"))
     return Generations(_mask(b, rule), _mask(s, rule), c, neighbourhood)
 end
-function Generations(preset::Symbol; neighbourhood=nothing)
+function Generations(preset::Symbol; neighbourhood = nothing)
     haskey(GENERATIONS_PRESETS, preset) ||
         throw(ArgumentError("unknown Generations preset :$preset; known presets are $(sort(collect(keys(GENERATIONS_PRESETS))))"))
     return Generations(GENERATIONS_PRESETS[preset]; neighbourhood)
@@ -461,7 +499,7 @@ end
 
 function rulestring(r::Generations)
     return "B" * _digitstring(r.birth) * "/S" * _digitstring(r.survive) * "/C" *
-           string(r.states)
+        string(r.states)
 end
 
 function Base.show(io::IO, r::Generations)

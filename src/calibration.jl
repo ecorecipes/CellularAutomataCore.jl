@@ -31,8 +31,10 @@ end
 function Base.show(io::IO, res::ABCResult)
     n, k = length(res.proposals), length(res.samples)
     print(io, "ABCResult: ", k, " of ", n, " proposals accepted")
-    k > 0 && print(io, ", distances ", round(first(res.distances); sigdigits=3), " to ",
-                   round(res.tolerance; sigdigits=3))
+    k > 0 && print(
+        io, ", distances ", round(first(res.distances); sigdigits = 3), " to ",
+        round(res.tolerance; sigdigits = 3)
+    )
     return nothing
 end
 
@@ -63,27 +65,31 @@ The simulations run as an `EnsembleProblem` solved with `alg` and
 solutions. Pass `save_everystep=false` when the distance needs only the final
 state.
 """
-function abc_rejection(prob::CAProblem, proposals::AbstractVector, distance, observed;
-                       keep::Integer=max(1, round(Int, length(proposals) / 20)),
-                       tolerance::Real=Inf, alg::AbstractScheme=Synchronous(),
-                       ensemblealg=EnsembleThreads(), kwargs...)
+function abc_rejection(
+        prob::CAProblem, proposals::AbstractVector, distance, observed;
+        keep::Integer = max(1, round(Int, length(proposals) / 20)),
+        tolerance::Real = Inf, alg::AbstractScheme = Synchronous(),
+        ensemblealg = EnsembleThreads(), kwargs...
+    )
     n = length(proposals)
     n >= 1 || throw(ArgumentError("abc_rejection needs at least one proposal"))
     1 <= keep <= n ||
         throw(ArgumentError("keep must be between 1 and the number of proposals ($n), got $keep"))
     ps = collect(proposals)
-    prob_func = (pr, ctx) -> remake(seed_trajectory(pr, ctx); p=ps[ctx.sim_id])
+    prob_func = (pr, ctx) -> remake(seed_trajectory(pr, ctx); p = ps[ctx.sim_id])
     output_func = (sol, ctx) -> (Float64(distance(sol, observed)), false)
     ens = EnsembleProblem(prob; prob_func, output_func)
-    d = Float64.(solve(ens, alg, ensemblealg; trajectories=n, kwargs...).u)
+    d = Float64.(solve(ens, alg, ensemblealg; trajectories = n, kwargs...).u)
     order = sortperm(d)  # NaN distances sort last and are never accepted
     accepted = first(filter(i -> d[i] <= tolerance, order), keep)
     tol = isempty(accepted) ? Float64(tolerance) : d[last(accepted)]
     return ABCResult(ps[accepted], d[accepted], tol, ps, d)
 end
 
-function abc_rejection(prob::CAProblem, prior, distance, observed; n::Integer,
-                       rng=nothing, kwargs...)
+function abc_rejection(
+        prob::CAProblem, prior, distance, observed; n::Integer,
+        rng = nothing, kwargs...
+    )
     rng === nothing &&
         throw(ArgumentError("abc_rejection needs `rng`, a random number generator for the prior (for example `Xoshiro(1)` from Random)"))
     n >= 1 || throw(ArgumentError("n must be at least 1, got $n"))

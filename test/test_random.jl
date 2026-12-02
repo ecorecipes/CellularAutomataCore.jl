@@ -2,15 +2,21 @@
 # the per-cell draws built on it.
 @testset "random" begin
     @testset "Philox4x32-10 known answers" begin
-        @test philox4x32((0x00000000, 0x00000000, 0x00000000, 0x00000000),
-                         (0x00000000, 0x00000000)) ==
-              (0x6627e8d5, 0xe169c58d, 0xbc57ac4c, 0x9b00dbd8)
-        @test philox4x32((0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff),
-                         (0xffffffff, 0xffffffff)) ==
-              (0x408f276d, 0x41c83b0e, 0xa20bc7c6, 0x6d5451fd)
-        @test philox4x32((0x243f6a88, 0x85a308d3, 0x13198a2e, 0x03707344),
-                         (0xa4093822, 0x299f31d0)) ==
-              (0xd16cfe09, 0x94fdcceb, 0x5001e420, 0x24126ea1)
+        @test philox4x32(
+            (0x00000000, 0x00000000, 0x00000000, 0x00000000),
+            (0x00000000, 0x00000000)
+        ) ==
+            (0x6627e8d5, 0xe169c58d, 0xbc57ac4c, 0x9b00dbd8)
+        @test philox4x32(
+            (0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff),
+            (0xffffffff, 0xffffffff)
+        ) ==
+            (0x408f276d, 0x41c83b0e, 0xa20bc7c6, 0x6d5451fd)
+        @test philox4x32(
+            (0x243f6a88, 0x85a308d3, 0x13198a2e, 0x03707344),
+            (0xa4093822, 0x299f31d0)
+        ) ==
+            (0xd16cfe09, 0x94fdcceb, 0x5001e420, 0x24126ea1)
     end
 
     ctx(id, t, seed) = CellContext(nothing, id, t, id, UInt64(seed))

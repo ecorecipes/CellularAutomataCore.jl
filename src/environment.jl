@@ -21,15 +21,17 @@ axis, and agrees with `:direct` to floating-point rounding rather than exactly.
 `precision = Float32` stores the weights and the field in single precision, as
 devices without double precision (Apple GPUs through Metal) need.
 """
-struct KernelField{K<:DispersalKernel,F,T<:AbstractFloat}
+struct KernelField{K <: DispersalKernel, F, T <: AbstractFloat}
     kernel::K
     source::F
     include_centre::Bool
     method::Symbol
     precision::Type{T}
 end
-function KernelField(kernel::DispersalKernel, source=identity; include_centre::Bool=true,
-                     method::Symbol=:direct, precision::Type{<:AbstractFloat}=Float64)
+function KernelField(
+        kernel::DispersalKernel, source = identity; include_centre::Bool = true,
+        method::Symbol = :direct, precision::Type{<:AbstractFloat} = Float64
+    )
     method in (:direct, :fft) ||
         throw(ArgumentError("method must be :direct or :fft, got :$method"))
     return KernelField(kernel, source, include_centre, method, precision)
@@ -47,7 +49,7 @@ fields(::AbstractRule) = (;)
 # A field resolved on a space: offsets and weights in vectors, so wide kernels do not become
 # huge tuples. `radius` is the halo it needs. Every field is a bits type (no Symbol), so it can
 # be passed into GPU kernels.
-struct _ResolvedField{F,O,W}
+struct _ResolvedField{F, O, W}
     source::F
     offsets::O
     weights::W
@@ -57,7 +59,7 @@ end
 Adapt.@adapt_structure _ResolvedField
 
 function _resolve_field(f::KernelField, space::Lattice, name)
-    offsets, weights = kernel_weights(f.kernel, space; include_centre=f.include_centre)
+    offsets, weights = kernel_weights(f.kernel, space; include_centre = f.include_centre)
     # a cell receives from the sources at I - o: store the offsets to read, -o
     offsets = map(o -> -o, offsets)
     weights = convert(Vector{f.precision}, weights)
@@ -68,8 +70,12 @@ function _resolve_field(f::KernelField, space::Lattice, name)
     return _ResolvedField(f.source, offsets, weights, f.method == :fft, radius)
 end
 function _resolve_field(f::KernelField, space::GraphSpace, name)
-    return throw(IncompatibleSpaceError("kernel field :$name", _describe(space),
-                                        "kernel fields need a lattice"))
+    return throw(
+        IncompatibleSpaceError(
+            "kernel field :$name", _describe(space),
+            "kernel fields need a lattice"
+        )
+    )
 end
 function _resolve_field(f, space, name)
     return throw(ArgumentError("field :$name must be a KernelField, got $(typeof(f))"))
@@ -93,15 +99,21 @@ function _check_covariates(covs, space)
     return throw(ArgumentError("covariates must be a NamedTuple of arrays"))
 end
 
-@inline _covariate_value(a::AbstractArray{<:Any,N}, I::CartesianIndex{N}, t) where {N} = @inbounds a[I]
-@inline function _covariate_value(a::AbstractArray{<:Any,M}, I::CartesianIndex{N},
-                                  t) where {M,N}
+@inline _covariate_value(a::AbstractArray{<:Any, N}, I::CartesianIndex{N}, t) where {N} = @inbounds a[I]
+@inline function _covariate_value(
+        a::AbstractArray{<:Any, M}, I::CartesianIndex{N},
+        t
+    ) where {M, N}
     return @inbounds a[I, mod1(t + 1, size(a, M))]
 end
 @inline _covariate_value(a::AbstractVector, i::Integer, t) = @inbounds a[i]
-@inline _covariate_value(a::AbstractMatrix, i::Integer, t) = @inbounds a[i,
-                                                                         mod1(t + 1,
-                                                                              size(a, 2))]
+@inline _covariate_value(a::AbstractMatrix, i::Integer, t) = @inbounds a[
+    i,
+    mod1(
+        t + 1,
+        size(a, 2)
+    ),
+]
 
 """
     covariate(ctx::CellContext, name::Symbol)
@@ -111,9 +123,13 @@ has the size of the space, or the slice for the current time if it has one more
 axis (slice `mod1(t + 1, nt)` of `nt`, so it repeats every `nt` steps).
 Covariates are given to [`CAProblem`](@ref) as a `NamedTuple` of arrays.
 """
-@inline covariate(ctx::CellContext, name::Symbol) = _covariate_value(getfield(ctx.covariates,
-                                                                              name),
-                                                                     ctx.index, ctx.t)
+@inline covariate(ctx::CellContext, name::Symbol) = _covariate_value(
+    getfield(
+        ctx.covariates,
+        name
+    ),
+    ctx.index, ctx.t
+)
 
 """
     field(ctx::CellContext, name::Symbol)
@@ -131,7 +147,7 @@ function _check_mask(mask, space)
 end
 
 # Everything a sweep needs besides the states: passed whole into engines and GPU kernels.
-struct _Env{P,C,F,M}
+struct _Env{P, C, F, M}
     p::P
     covariates::C
     fields::F

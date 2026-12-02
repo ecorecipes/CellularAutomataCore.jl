@@ -27,14 +27,18 @@ const RETRIES = 3
 const PIPELINE = "keep-md 1"  # part of the key: change it when the cached form changes
 
 function is_output(v, f)
-    return f in (v * ".md", v * ".html", v * ".pdf", v * ".gfm.md", v * "_exec.qmd",
-                 v * "_exec.md")
+    return f in (
+        v * ".md", v * ".html", v * ".pdf", v * ".gfm.md", v * "_exec.qmd",
+        v * "_exec.md",
+    )
 end
 
 function vignette_names()
-    return sort(filter(readdir(VIG)) do d
-                    return occursin(r"^\d+_", d) && isfile(joinpath(VIG, d, d * ".qmd"))
-                end)
+    return sort(
+        filter(readdir(VIG)) do d
+            return occursin(r"^\d+_", d) && isfile(joinpath(VIG, d, d * ".qmd"))
+        end
+    )
 end
 
 function hash_file!(ctx, label, path)
@@ -58,9 +62,11 @@ end
 # The packages in the vignette environment's `[sources]`, as name => directory.
 function source_packages()
     project = TOML.parsefile(joinpath(VIG, "Project.toml"))
-    return Dict(name => normpath(joinpath(VIG, spec["path"]))
-                for (name, spec) in get(project, "sources", Dict())
-                if spec isa AbstractDict && haskey(spec, "path"))
+    return Dict(
+        name => normpath(joinpath(VIG, spec["path"]))
+            for (name, spec) in get(project, "sources", Dict())
+            if spec isa AbstractDict && haskey(spec, "path")
+    )
 end
 
 # Those a vignette needs: the ones its text names (all of them if it names none, to be safe),
@@ -112,7 +118,7 @@ end
 function quarto(args...)
     log = tempname()
     for attempt in 1:RETRIES
-        ok = success(pipeline(`quarto render $(collect(args))`; stdout=log, stderr=log))
+        ok = success(pipeline(`quarto render $(collect(args))`; stdout = log, stderr = log))
         ok && return true
         attempt < RETRIES && println("    attempt $attempt failed, retrying")
     end
@@ -135,8 +141,10 @@ function run_code(v, key)
     dir = joinpath(VIG, v)
     # from the vignette's directory: quarto writes `--output` relative to where it is run
     ok = cd(dir) do
-        return quarto("$v.qmd", "--to", "gfm", "--output", "$(v)_exec.md", "-M",
-                      "keep-md:true")
+        return quarto(
+            "$v.qmd", "--to", "gfm", "--output", "$(v)_exec.md", "-M",
+            "keep-md:true"
+        )
     end
     ok || return false
     entry = joinpath(CACHE, v, key)
@@ -144,9 +152,9 @@ function run_code(v, key)
     kept = joinpath(dir, "$v.gfm.md")
     write(joinpath(entry, "document.qmd"), as_document(read(kept, String), v))
     rm(kept)
-    rm(joinpath(dir, "$(v)_exec.md"); force=true)
+    rm(joinpath(dir, "$(v)_exec.md"); force = true)
     figures = joinpath(dir, "$(v)_files", FIGURES)
-    isdir(figures) && mv(figures, joinpath(entry, "figures"); force=true)
+    isdir(figures) && mv(figures, joinpath(entry, "figures"); force = true)
     return true
 end
 
@@ -163,23 +171,25 @@ function render_formats(v, entry)
     dir = joinpath(VIG, v)
     files = joinpath(dir, "$(v)_files")
     figures = joinpath(files, FIGURES)
-    rm(figures; force=true, recursive=true)
+    rm(figures; force = true, recursive = true)
     if isdir(joinpath(entry, "figures"))
         mkpath(files)
         cp(joinpath(entry, "figures"), figures)
     end
     input = joinpath(dir, "$(v)_exec.qmd")
-    cp(joinpath(entry, "document.qmd"), input; force=true)
+    cp(joinpath(entry, "document.qmd"), input; force = true)
     try
         for (format, ext) in (("html", "html"), ("pdf", "pdf"), ("gfm", "md"))
             println("  ", format)
-            ok = cd(() -> quarto("$(v)_exec.qmd", "--to", format, "--output", "$v.$ext"),
-                    dir)
+            ok = cd(
+                () -> quarto("$(v)_exec.qmd", "--to", format, "--output", "$v.$ext"),
+                dir
+            )
             ok || return false
         end
     finally
-        rm(input; force=true)
-        rm(joinpath(dir, "$(v)_exec_files"); force=true, recursive=true)
+        rm(input; force = true)
+        rm(joinpath(dir, "$(v)_exec_files"); force = true, recursive = true)
     end
     # quarto leaves converted figures beside the originals when it makes the PDF
     isdir(figures) && foreach(readdir(figures)) do f
@@ -209,7 +219,7 @@ function main(args)
         stamp = joinpath(CACHE, v, "rendered")
         outputs = all(ext -> isfile(joinpath(VIG, v, "$v.$ext")), ("md", "html", "pdf"))
         current = cached && outputs && isfile(stamp) &&
-                  read(stamp, String) == render_key(entry)
+            read(stamp, String) == render_key(entry)
         if current
             println(v, ": up to date")
             continue
@@ -227,7 +237,7 @@ function main(args)
         write(stamp, render_key(entry))
         # only the current run is worth keeping
         for old in readdir(joinpath(CACHE, v))
-            old in (key, "rendered") || rm(joinpath(CACHE, v, old); recursive=true)
+            old in (key, "rendered") || rm(joinpath(CACHE, v, old); recursive = true)
         end
     end
     if !isempty(failed)

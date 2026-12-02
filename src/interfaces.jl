@@ -6,7 +6,7 @@ _has_param(p::NamedTuple, k::Symbol) = haskey(p, k)
 _has_param(p::AbstractDict, k::Symbol) = haskey(p, k)
 function _has_param(p, k::Symbol)
     return isstructtype(typeof(p)) && !(p isa AbstractArray) && !(p isa Tuple) &&
-           k in fieldnames(typeof(p))
+        k in fieldnames(typeof(p))
 end
 
 function _update_ca_params(p, θ::NamedTuple)
@@ -68,7 +68,7 @@ function EcologicalInterfaces.with_parameters(prob::CAProblem, θ::NamedTuple)
             tspan = v
         elseif k === :covariates && !_has_param(p, :covariates)
             covariates = (covariates isa NamedTuple && v isa NamedTuple) ?
-                         merge(covariates, v) : v
+                merge(covariates, v) : v
         elseif k === :mask && !_has_param(p, :mask)
             mask = v
         elseif k === :seed && !_has_param(p, :seed)
@@ -86,7 +86,7 @@ end
 function EcologicalInterfaces.with_parameters(prob::CAProblem, θ::AbstractDict)
     isempty(θ) && return prob
     if prob.p isa AbstractDict
-        return remake(prob; p=merge(prob.p, θ))
+        return remake(prob; p = merge(prob.p, θ))
     end
     nt = NamedTuple{Tuple(Symbol(k) for k in keys(θ))}(Tuple(values(θ)))
     return EcologicalInterfaces.with_parameters(prob, nt)
@@ -100,20 +100,24 @@ When `θ` is a `NamedTuple`, keys matching fields of `prob.p` (or all non-struct
 are merged into `prob.p`.
 """
 function EcologicalInterfaces.with_parameters(prob::CAProblem, θ)
-    return remake(prob; p=θ)
+    return remake(prob; p = θ)
 end
 
-const _ACTION_SOLVER_KEYS = (:saveat, :save_everystep, :save_start, :save_end, :backend,
-                             :alg)
+const _ACTION_SOLVER_KEYS = (
+    :saveat, :save_everystep, :save_start, :save_end, :backend,
+    :alg,
+)
 
 EcologicalInterfaces.apply_action(prob::CAProblem, ::Nothing) = prob
 EcologicalInterfaces.apply_action(prob::CAProblem, ::NoIntervention) = prob
-function EcologicalInterfaces.apply_action(prob::CAProblem,
-                                           cb::Union{DiscreteCallback,CallbackSet})
-    kw = Dict{Symbol,Any}(pairs(prob.kwargs))
+function EcologicalInterfaces.apply_action(
+        prob::CAProblem,
+        cb::Union{DiscreteCallback, CallbackSet}
+    )
+    kw = Dict{Symbol, Any}(pairs(prob.kwargs))
     kw[:callback] = _compose_callbacks(get(kw, :callback, nothing), cb)
     new_kwargs = NamedTuple{Tuple(keys(kw))}(Tuple(values(kw)))
-    return remake(prob; kwargs=new_kwargs)
+    return remake(prob; kwargs = new_kwargs)
 end
 function EcologicalInterfaces.apply_action(prob::CAProblem, action::NamedTuple)
     isempty(action) && return prob
@@ -123,7 +127,7 @@ function EcologicalInterfaces.apply_action(prob::CAProblem, action::NamedTuple)
     covariates = prob.covariates
     mask = prob.mask
     seed = prob.seed
-    kw = Dict{Symbol,Any}(pairs(prob.kwargs))
+    kw = Dict{Symbol, Any}(pairs(prob.kwargs))
     extra_keys = Symbol[]
     extra_vals = Any[]
     for (k, v) in pairs(action)
@@ -136,7 +140,7 @@ function EcologicalInterfaces.apply_action(prob::CAProblem, action::NamedTuple)
             tspan = v
         elseif k === :covariates
             covariates = (covariates isa NamedTuple && v isa NamedTuple) ?
-                         merge(covariates, v) : v
+                merge(covariates, v) : v
         elseif k === :mask
             mask = v
         elseif k === :seed
@@ -156,7 +160,7 @@ function EcologicalInterfaces.apply_action(prob::CAProblem, action::NamedTuple)
         p = _update_ca_params(p, NamedTuple{Tuple(extra_keys)}(Tuple(extra_vals)))
     end
     new_kwargs = isempty(kw) ? (;) : NamedTuple{Tuple(keys(kw))}(Tuple(values(kw)))
-    return remake(prob; p, u0, tspan, covariates, mask, seed, kwargs=new_kwargs)
+    return remake(prob; p, u0, tspan, covariates, mask, seed, kwargs = new_kwargs)
 end
 """
     EcologicalInterfaces.apply_action(prob::CAProblem, action) -> CAProblem
@@ -180,8 +184,8 @@ remain aligned across actions. Defaults to the algorithm stored in `prob.kwargs`
 present, [`Gillespie`](@ref) for an [`EventRule`](@ref), and [`Synchronous`](@ref)
 otherwise.
 """
-function EcologicalInterfaces.simulate(prob::CAProblem; rng=nothing, alg=nothing, kwargs...)
-    p = rng === nothing ? prob : remake(prob; seed=rand(rng, UInt64))
+function EcologicalInterfaces.simulate(prob::CAProblem; rng = nothing, alg = nothing, kwargs...)
+    p = rng === nothing ? prob : remake(prob; seed = rand(rng, UInt64))
     chosen_alg = if alg !== nothing
         alg
     elseif haskey(p.kwargs, :alg)
@@ -208,7 +212,7 @@ _int_state_key(v::Integer) = v < 0 ? Symbol("state_neg_", abs(v)) : Symbol("stat
 function _ca_state_outcome(prob::CAProblem, u::AbstractArray{Bool})
     s1 = count(identity, u)
     n = length(u)
-    return (state_0=n - s1, state_1=s1, nonzero=s1, total=n)
+    return (state_0 = n - s1, state_1 = s1, nonzero = s1, total = n)
 end
 
 function _ca_state_outcome(prob::CAProblem, u::AbstractArray{<:Integer})
@@ -238,13 +242,13 @@ function _ca_state_outcome(prob::CAProblem, u::AbstractArray{<:Integer})
 end
 
 function _ca_state_outcome(::CAProblem, u::AbstractArray{<:Real})
-    isempty(u) && return (total=0.0, mean=0.0, min=0.0, max=0.0)
+    isempty(u) && return (total = 0.0, mean = 0.0, min = 0.0, max = 0.0)
     s = Float64(sum(u))
     lo, hi = extrema(u)
-    return (total=s, mean=s / length(u), min=Float64(lo), max=Float64(hi))
+    return (total = s, mean = s / length(u), min = Float64(lo), max = Float64(hi))
 end
 
-function _ca_state_outcome(::CAProblem, u::AbstractArray{E}) where {E<:Enum}
+function _ca_state_outcome(::CAProblem, u::AbstractArray{E}) where {E <: Enum}
     insts = instances(E)
     ks = Symbol[Symbol(v) for v in insts]
     vs = Int[count(==(v), u) for v in insts]
@@ -299,10 +303,10 @@ function _ca_state_outcome(::CAProblem, u::LayeredState)
     return NamedTuple{Tuple(ks)}(Tuple(vs))
 end
 
-_ca_state_outcome(::CAProblem, u::Real) = (value=Float64(u),)
+_ca_state_outcome(::CAProblem, u::Real) = (value = Float64(u),)
 
 function _ca_state_outcome(::CAProblem, u)
-    return (n_states=length(unique(u)), total=length(u))
+    return (n_states = length(unique(u)), total = length(u))
 end
 
 """

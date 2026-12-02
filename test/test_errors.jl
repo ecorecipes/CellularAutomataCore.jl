@@ -3,7 +3,7 @@
 # unqualified names.
 function owned_exception_types(M)
     types = Type[]
-    for n in names(M; all=true)
+    for n in names(M; all = true)
         isdefined(M, n) || continue
         T = getglobal(M, n)
         T isa Type && T <: Exception && parentmodule(T) === M && push!(types, T)

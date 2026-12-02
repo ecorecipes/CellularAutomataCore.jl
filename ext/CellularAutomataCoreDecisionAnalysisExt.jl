@@ -10,11 +10,11 @@ extension adds `ca_decision_problem` and the `Observation`-based study design
 module CellularAutomataCoreDecisionAnalysisExt
 
 using CellularAutomataCore: CellularAutomataCore, AbstractScheme, CAProblem, Detection,
-                            GaussianError, Misclassification, Observation,
-                            observation_logpdf, simulate_observation
+    GaussianError, Misclassification, Observation,
+    observation_logpdf, simulate_observation
 using DecisionAnalysis: DecisionAnalysis, AbstractRegression, AbstractStudyDesign,
-                        DecisionProblem, FunctionUtility, PayoffTable, SampleBelief,
-                        SplineRegression, SummaryStatistics, outcomes, payoff_table
+    DecisionProblem, FunctionUtility, PayoffTable, SampleBelief,
+    SplineRegression, SummaryStatistics, outcomes, payoff_table
 using EcologicalInterfaces: AbstractUtility, NoIntervention, simulate, with_parameters
 using Random: AbstractRNG, Xoshiro
 
@@ -22,11 +22,11 @@ using Random: AbstractRNG, Xoshiro
 
 function _normalise_actions(actions)
     if actions isa NamedTuple
-        return Pair{Symbol,Any}[Symbol(k) => v for (k, v) in pairs(actions)]
+        return Pair{Symbol, Any}[Symbol(k) => v for (k, v) in pairs(actions)]
     elseif actions isa AbstractDict
-        return Pair{Symbol,Any}[Symbol(k) => v for (k, v) in pairs(actions)]
+        return Pair{Symbol, Any}[Symbol(k) => v for (k, v) in pairs(actions)]
     end
-    out = Pair{Symbol,Any}[]
+    out = Pair{Symbol, Any}[]
     for (i, item) in enumerate(actions)
         if item isa Pair
             push!(out, Symbol(first(item)) => last(item))
@@ -40,8 +40,8 @@ function _normalise_actions(actions)
 end
 
 function _cost_lookup(action_costs)
-    action_costs === nothing && return Dict{Symbol,Float64}()
-    d = Dict{Symbol,Float64}()
+    action_costs === nothing && return Dict{Symbol, Float64}()
+    d = Dict{Symbol, Float64}()
     if action_costs isa NamedTuple
         for (k, v) in pairs(action_costs)
             fv = Float64(v)
@@ -74,26 +74,30 @@ function _resolve_utility(utility)
     if utility isa AbstractUtility
         return utility
     elseif utility isa Symbol
-        return FunctionUtility(; name=utility) do o
+        return FunctionUtility(; name = utility) do o
             haskey(o, utility) ||
                 throw(ArgumentError("outcome $(keys(o)) has no field :$utility"))
             return Float64(getproperty(o, utility))
         end
     elseif utility isa Function
-        return FunctionUtility(o -> Float64(utility(o)); name=:ca_custom)
+        return FunctionUtility(o -> Float64(utility(o)); name = :ca_custom)
     end
     return throw(ArgumentError("utility must be an AbstractUtility, outcome field Symbol, or callable; got $(typeof(utility))"))
 end
 
-function _ca_decision_problem(prob::CAProblem, actions, draws; utility,
-                              action_costs=nothing, replicates::Integer=1,
-                              seed::Integer=1, baseline=nothing, feasible=nothing,
-                              belief=nothing)
+function _ca_decision_problem(
+        prob::CAProblem, actions, draws; utility,
+        action_costs = nothing, replicates::Integer = 1,
+        seed::Integer = 1, baseline = nothing, feasible = nothing,
+        belief = nothing
+    )
     act_pairs = _normalise_actions(actions)
     isempty(act_pairs) && throw(ArgumentError("actions must be non-empty"))
     sample_bel = draws isa SampleBelief ? draws : SampleBelief(draws)
-    tbl = outcomes(prob, act_pairs, sample_bel; replicates=Int(replicates), seed=Int(seed),
-                   on_error=:throw)
+    tbl = outcomes(
+        prob, act_pairs, sample_bel; replicates = Int(replicates), seed = Int(seed),
+        on_error = :throw
+    )
     u = _resolve_utility(utility)
     pt = payoff_table(tbl, u)
     costs = _cost_lookup(action_costs)
@@ -103,22 +107,24 @@ function _ca_decision_problem(prob::CAProblem, actions, draws; utility,
             c = get(costs, a, 0.0)
             c == 0.0 || (Q[i, :] .-= c)
         end
-        pt = PayoffTable(pt.actions, pt.states, Q; standard_errors=pt.standard_errors,
-                         replicates=pt.replicates, noise_correlation=pt.noise_correlation)
+        pt = PayoffTable(
+            pt.actions, pt.states, Q; standard_errors = pt.standard_errors,
+            replicates = pt.replicates, noise_correlation = pt.noise_correlation
+        )
     end
     bel = belief === nothing ? SampleBelief(tbl) : belief
     base_sym = baseline === nothing ? nothing : Symbol(baseline)
-    return DecisionProblem(pt, bel; feasible, baseline=base_sym)
+    return DecisionProblem(pt, bel; feasible, baseline = base_sym)
 end
 
 # ─── Observation-based study design for EVSI ──────────────────────────────────
 
-struct CAObservationData{T<:Real}
+struct CAObservationData{T <: Real}
     times::Vector{T}
     reports::Vector{Vector{Any}}
 end
 
-struct CAObservationStudy{P<:CAProblem,O<:Observation,T<:Real,M,A} <: AbstractStudyDesign
+struct CAObservationStudy{P <: CAProblem, O <: Observation, T <: Real, M, A} <: AbstractStudyDesign
     prob::P
     obs::O
     times::Vector{T}
@@ -127,9 +133,11 @@ struct CAObservationStudy{P<:CAProblem,O<:Observation,T<:Real,M,A} <: AbstractSt
     mc_seeds::Vector{UInt64}
 end
 
-function _ca_observation_study(prob::CAProblem, obs::Observation; times=nothing,
-                               mask=nothing, alg=nothing, n_mc::Integer=1,
-                               mc_seed::Integer=0)
+function _ca_observation_study(
+        prob::CAProblem, obs::Observation; times = nothing,
+        mask = nothing, alg = nothing, n_mc::Integer = 1,
+        mc_seed::Integer = 0
+    )
     n_mc >= 1 || throw(ArgumentError("n_mc must be at least 1, got $n_mc"))
     alg === nothing || alg isa AbstractScheme ||
         throw(ArgumentError("alg must be nothing or an AbstractScheme, got $(typeof(alg))"))
@@ -165,25 +173,27 @@ end
 
 function DecisionAnalysis.simulate_study(rng::AbstractRNG, s::CAObservationStudy, θ)
     p_θ = with_parameters(s.prob, θ)
-    sol = simulate(p_θ; rng, alg=s.alg, saveat=s.times)
+    sol = simulate(p_θ; rng, alg = s.alg, saveat = s.times)
     reports = Vector{Vector{Any}}(undef, length(s.times))
     for (k, t) in enumerate(s.times)
         obs_seed = rand(rng, UInt64)
-        rep = simulate_observation(s.obs, sol(t), round(Int, t); seed=obs_seed, mask=s.mask)
+        rep = simulate_observation(s.obs, sol(t), round(Int, t); seed = obs_seed, mask = s.mask)
         reports[k] = Vector{Any}(rep)
     end
     return CAObservationData(s.times, reports)
 end
 
-function DecisionAnalysis.study_loglikelihood(s::CAObservationStudy,
-                                              data::CAObservationData, θ)
+function DecisionAnalysis.study_loglikelihood(
+        s::CAObservationStudy,
+        data::CAObservationData, θ
+    )
     length(data.reports) == length(s.times) ||
         throw(ArgumentError("observation data has $(length(data.reports)) time slices, expected $(length(s.times))"))
     p_θ = with_parameters(s.prob, θ)
     n_mc = length(s.mc_seeds)
     lls = Vector{Float64}(undef, n_mc)
     for m in 1:n_mc
-        sol = simulate(p_θ; rng=Xoshiro(s.mc_seeds[m]), alg=s.alg, saveat=s.times)
+        sol = simulate(p_θ; rng = Xoshiro(s.mc_seeds[m]), alg = s.alg, saveat = s.times)
         ll = 0.0
         for (k, t) in enumerate(s.times)
             ll += observation_logpdf(s.obs, data.reports[k], sol(t))
@@ -216,7 +226,7 @@ function _obs_slice_summary(::GaussianError, rep::AbstractVector)
     return n > 0 ? acc / n : 0.0
 end
 
-function _obs_summary(link::Union{Detection,GaussianError}, data::CAObservationData)
+function _obs_summary(link::Union{Detection, GaussianError}, data::CAObservationData)
     prefix = link isa Detection ? :detection_rate : :mean_report
     nt = length(data.reports)
     if nt == 1
@@ -245,10 +255,12 @@ function _obs_summary(link::Misclassification, data::CAObservationData)
     return NamedTuple{Tuple(ks)}(Tuple(vs))
 end
 
-function DecisionAnalysis.SummaryStatistics(belief::Union{SampleBelief,DecisionProblem},
-                                            design::CAObservationStudy;
-                                            seed::Union{Nothing,Integer}=nothing,
-                                            regression::AbstractRegression=SplineRegression())
+function DecisionAnalysis.SummaryStatistics(
+        belief::Union{SampleBelief, DecisionProblem},
+        design::CAObservationStudy;
+        seed::Union{Nothing, Integer} = nothing,
+        regression::AbstractRegression = SplineRegression()
+    )
     seed === nothing && throw(ArgumentError("give `seed`"))
     rng = Xoshiro(seed)
     b = belief isa SampleBelief ? belief : belief.belief
@@ -263,10 +275,16 @@ function DecisionAnalysis.SummaryStatistics(belief::Union{SampleBelief,DecisionP
     return SummaryStatistics(summaries; regression)
 end
 
-function DecisionAnalysis.study_posterior(::AbstractRNG, ::CAObservationStudy, data, prior;
-                                          draws::Integer=1000)
-    return throw(ArgumentError("CAObservationStudy has no closed-form conjugate posterior; " *
-                               "use SummaryStatistics or ImportanceSampling"))
+function DecisionAnalysis.study_posterior(
+        ::AbstractRNG, ::CAObservationStudy, data, prior;
+        draws::Integer = 1000
+    )
+    return throw(
+        ArgumentError(
+            "CAObservationStudy has no closed-form conjugate posterior; " *
+                "use SummaryStatistics or ImportanceSampling"
+        )
+    )
 end
 
 end # module CellularAutomataCoreDecisionAnalysisExt

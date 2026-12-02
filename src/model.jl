@@ -16,8 +16,10 @@ struct StateVariable{T}
     domain::Any
     description::String
 end
-function StateVariable(name::Symbol, default; domain=nothing,
-                       description::AbstractString="")
+function StateVariable(
+        name::Symbol, default; domain = nothing,
+        description::AbstractString = ""
+    )
     domain === nothing || default in domain ||
         throw(ArgumentError("default $(repr(default)) of state $name is not in its domain"))
     return StateVariable(name, default, domain, String(description))
@@ -33,9 +35,11 @@ struct Parameter{T}
     default::T
     description::String
 end
-function Parameter(name::Symbol, default; description::AbstractString="")
-    return Parameter(name, default,
-                     String(description))
+function Parameter(name::Symbol, default; description::AbstractString = "")
+    return Parameter(
+        name, default,
+        String(description)
+    )
 end
 
 """
@@ -56,7 +60,7 @@ A declarative cellular-automaton model, turned into a problem by
 
 [`@camodel`](@ref) builds a model from a block of declarations.
 """
-struct CAModel{R<:AbstractRule,F<:NamedTuple}
+struct CAModel{R <: AbstractRule, F <: NamedTuple}
     name::Symbol
     states::Vector{StateVariable}
     parameters::Vector{Parameter}
@@ -71,9 +75,11 @@ _state_variables(s::AbstractVector) = StateVariable[s...]
 _parameters(p::NamedTuple) = Parameter[Parameter(k, v) for (k, v) in pairs(p)]
 _parameters(p::AbstractVector) = Parameter[p...]
 
-function CAModel(rule::AbstractRule; name::Symbol=:model, states, parameters=(;),
-                 fields=(;),
-                 covariates=(), description::AbstractString="")
+function CAModel(
+        rule::AbstractRule; name::Symbol = :model, states, parameters = (;),
+        fields = (;),
+        covariates = (), description::AbstractString = ""
+    )
     sv = _state_variables(states)
     isempty(sv) && throw(ArgumentError("a model needs at least one state variable"))
     pv = _parameters(parameters)
@@ -100,14 +106,20 @@ The default values of a model's parameters, the `p` of a problem built with an
 empty `pmap`.
 """
 function defaults(m::CAModel)
-    return NamedTuple{Tuple(p.name for p in m.parameters)}(Tuple(p.default
-                                                                 for p in
-                                                                     m.parameters))
+    return NamedTuple{Tuple(p.name for p in m.parameters)}(
+        Tuple(
+            p.default
+                for p in
+                m.parameters
+        )
+    )
 end
 
 function Base.show(io::IO, m::CAModel)
-    print(io, "CAModel ", m.name, " with states (", join((s.name for s in m.states), ", "),
-          ")")
+    print(
+        io, "CAModel ", m.name, " with states (", join((s.name for s in m.states), ", "),
+        ")"
+    )
     isempty(m.parameters) ||
         print(io, " and parameters (", join((p.name for p in m.parameters), ", "), ")")
     return nothing
@@ -118,14 +130,18 @@ function Base.show(io::IO, ::MIME"text/plain", m::CAModel)
     println(io, "  states:")
     for s in m.states
         dom = s.domain === nothing ? "" : " ∈ $(s.domain)"
-        println(io, "    ", s.name, "::", typeof(s.default), " = ", repr(s.default), dom,
-                isempty(s.description) ? "" : "  # $(s.description)")
+        println(
+            io, "    ", s.name, "::", typeof(s.default), " = ", repr(s.default), dom,
+            isempty(s.description) ? "" : "  # $(s.description)"
+        )
     end
     if !isempty(m.parameters)
         println(io, "  parameters:")
         for p in m.parameters
-            println(io, "    ", p.name, " = ", repr(p.default),
-                    isempty(p.description) ? "" : "  # $(p.description)")
+            println(
+                io, "    ", p.name, " = ", repr(p.default),
+                isempty(p.description) ? "" : "  # $(p.description)"
+            )
         end
     end
     isempty(m.fields) || println(io, "  fields: ", join(keys(m.fields), ", "))
@@ -135,7 +151,7 @@ end
 
 _pairs(x::NamedTuple) = pairs(x)
 _pairs(x::AbstractDict) = pairs(x)
-_pairs(x::Union{Tuple,AbstractVector}) = x
+_pairs(x::Union{Tuple, AbstractVector}) = x
 _pairs(::Nothing) = ()
 
 function _layer(s::StateVariable, given, dims)
@@ -159,10 +175,12 @@ Initial values outside a state's domain raise [`InvalidStateError`](@ref).
 Solver keywords (`callback`, `saveat`, ...) are stored with the problem, as for
 a problem built from a rule.
 """
-function CAProblem(model::CAModel, u0map, tspan, pmap=(); space::AbstractSpace,
-                   seed::Integer=0, covariates=(;), fields=(;), mask=nothing, kwargs...)
+function CAProblem(
+        model::CAModel, u0map, tspan, pmap = (); space::AbstractSpace,
+        seed::Integer = 0, covariates = (;), fields = (;), mask = nothing, kwargs...
+    )
     dims = size(space)
-    given = Dict{Symbol,Any}(Symbol(k) => v for (k, v) in _pairs(u0map))
+    given = Dict{Symbol, Any}(Symbol(k) => v for (k, v) in _pairs(u0map))
     names = Set(s.name for s in model.states)
     for k in keys(given)
         k in names ||
@@ -173,23 +191,29 @@ function CAProblem(model::CAModel, u0map, tspan, pmap=(); space::AbstractSpace,
         s.domain === nothing && continue
         i = findfirst(x -> !(x in s.domain), a)
         i === nothing ||
-            throw(InvalidStateError("model $(model.name)", i, a[i],
-                                    "state $(s.name) must lie in $(s.domain)"))
+            throw(
+            InvalidStateError(
+                "model $(model.name)", i, a[i],
+                "state $(s.name) must lie in $(s.domain)"
+            )
+        )
     end
     u0 = length(layers) == 1 ? only(layers) :
-         NamedTuple{Tuple(s.name for s in model.states)}(Tuple(layers))
+        NamedTuple{Tuple(s.name for s in model.states)}(Tuple(layers))
     p = merge(defaults(model), _parameter_values(model, pmap))
     for c in model.covariates
         haskey(covariates, c) ||
             throw(ArgumentError("model $(model.name) needs covariate $c; give it with covariates=(; $c=...)"))
     end
-    return CAProblem(model.rule, u0, tspan, isempty(p) ? NullParameters() : p; space, seed,
-                     covariates, fields=merge(model.fields, fields), mask, kwargs...)
+    return CAProblem(
+        model.rule, u0, tspan, isempty(p) ? NullParameters() : p; space, seed,
+        covariates, fields = merge(model.fields, fields), mask, kwargs...
+    )
 end
 
 function _parameter_values(model, pmap)
     known = Set(p.name for p in model.parameters)
-    out = Pair{Symbol,Any}[]
+    out = Pair{Symbol, Any}[]
     for (k, v) in _pairs(pmap)
         Symbol(k) in known ||
             throw(ArgumentError("model $(model.name) has no parameter $k; parameters are $(sort(collect(known)))"))
@@ -293,18 +317,24 @@ macro camodel(name, block)
     isempty(states) && throw(ArgumentError("@camodel: @states is required"))
     cell, nbrs, ctx = esc(:cell), esc(:nbrs), esc(:ctx)
     unpack = isempty(pnames) ? nothing :
-             Expr(:(=), Expr(:tuple, Expr(:parameters, map(esc, pnames)...)),
-                  :($ctx.p))
-    f = :(($cell, $nbrs, $ctx) -> begin
-              $unpack
-              $(esc(rulebody))
-          end)
+        Expr(
+            :(=), Expr(:tuple, Expr(:parameters, map(esc, pnames)...)),
+            :($ctx.p)
+        )
+    f = :(
+        ($cell, $nbrs, $ctx) -> begin
+            $unpack
+            $(esc(rulebody))
+        end
+    )
     return quote
-        $CAModel($ruletype($f, $nbhd); name=($(QuoteNode(name))),
-                 states=($StateVariable[$(states...)]),
-                 parameters=($Parameter[$(params...)]),
-                 fields=(; $(fields...)),
-                 covariates=($(QuoteNode(covs))), description=($desc))
+        $CAModel(
+            $ruletype($f, $nbhd); name = ($(QuoteNode(name))),
+            states = ($StateVariable[$(states...)]),
+            parameters = ($Parameter[$(params...)]),
+            fields = (; $(fields...)),
+            covariates = ($(QuoteNode(covs))), description = ($desc)
+        )
     end
 end
 
@@ -320,6 +350,10 @@ function _state_decl(a)
     if rhs isa Expr && rhs.head == :call && rhs.args[1] in (:∈, :in)
         rhs, domain = rhs.args[2], esc(rhs.args[3])
     end
-    return :($StateVariable($(QuoteNode(name)), convert($(esc(T)), $(esc(rhs)));
-                            domain=($domain)))
+    return :(
+        $StateVariable(
+            $(QuoteNode(name)), convert($(esc(T)), $(esc(rhs)));
+            domain = ($domain)
+        )
+    )
 end

@@ -35,12 +35,17 @@ function parse_rle(text::AbstractString)
         break
     end
     header == 0 && throw(RLEParseError(0, "no header line \"x = ..., y = ...\""))
-    m = match(r"^\s*x\s*=\s*(\d+)\s*,\s*y\s*=\s*(\d+)\s*(?:,\s*rule\s*=\s*([^\s,]+))?",
-              lines[header])
+    m = match(
+        r"^\s*x\s*=\s*(\d+)\s*,\s*y\s*=\s*(\d+)\s*(?:,\s*rule\s*=\s*([^\s,]+))?",
+        lines[header],
+    )
     m === nothing &&
         throw(RLEParseError(header, "expected a header \"x = <width>, y = <height>\""))
-    width, height = parse(Int, m.captures[1]), parse(Int, m.captures[2])
-    rule = m.captures[3] === nothing ? nothing : String(m.captures[3])
+    w_str, h_str, rule_str = m.captures[1], m.captures[2], m.captures[3]
+    (w_str === nothing || h_str === nothing) &&
+        throw(RLEParseError(header, "expected a header \"x = <width>, y = <height>\""))
+    width, height = parse(Int, w_str), parse(Int, h_str)
+    rule = rule_str === nothing ? nothing : String(rule_str)
     pattern = zeros(Int8, height, width)
     row, col, count = 1, 1, 0
     for i in (header + 1):length(lines)
@@ -62,13 +67,17 @@ function parse_rle(text::AbstractString)
                 continue
             else
                 state = ch == 'b' || ch == '.' ? 0 :
-                        ch == 'o' ? 1 :
-                        'A' <= ch <= 'X' ? Int(ch - 'A') + 1 :
-                        throw(RLEParseError(i, "unknown cell tag '$ch'"))
+                    ch == 'o' ? 1 :
+                    'A' <= ch <= 'X' ? Int(ch - 'A') + 1 :
+                    throw(RLEParseError(i, "unknown cell tag '$ch'"))
                 if state != 0
                     (row <= height && col + n - 1 <= width) ||
-                        throw(RLEParseError(i,
-                                            "the pattern extends beyond the declared size $width × $height"))
+                        throw(
+                        RLEParseError(
+                            i,
+                            "the pattern extends beyond the declared size $width × $height"
+                        )
+                    )
                     pattern[row, col:(col + n - 1)] .= state
                 end
                 col += n
@@ -96,8 +105,8 @@ if given. Patterns with states `0` and `1` only use the two-state tags `b`/`o`;
 others use `.` and `A`–`X`. Lines are wrapped at 70 characters.
 [`parse_rle`](@ref) reads the result back.
 """
-function rle_string(pattern::AbstractMatrix{<:Integer}; rule=nothing)
-    maximum(pattern; init=0) <= 24 && minimum(pattern; init=0) >= 0 ||
+function rle_string(pattern::AbstractMatrix{<:Integer}; rule = nothing)
+    maximum(pattern; init = 0) <= 24 && minimum(pattern; init = 0) >= 0 ||
         throw(ArgumentError("RLE supports states 0 to 24"))
     twostate = all(x -> x == 0 || x == 1, pattern)
     tag(s) = twostate ? (s == 0 ? 'b' : 'o') : (s == 0 ? '.' : Char('A' + s - 1))
@@ -123,7 +132,7 @@ function rle_string(pattern::AbstractMatrix{<:Integer}; rule=nothing)
     end
     push!(items, "!")
     rulestr = rule === nothing ? "" :
-              ", rule = " * (rule isa AbstractString ? rule : rulestring(rule))
+        ", rule = " * (rule isa AbstractString ? rule : rulestring(rule))
     io = IOBuffer()
     println(io, "x = ", w, ", y = ", h, rulestr)
     len = 0
@@ -144,7 +153,7 @@ end
 
 Write a pattern in run-length-encoded form; see [`rle_string`](@ref).
 """
-write_rle(io::IO, pattern; rule=nothing) = print(io, rle_string(pattern; rule))
-function write_rle(path::AbstractString, pattern; rule=nothing)
+write_rle(io::IO, pattern; rule = nothing) = print(io, rle_string(pattern; rule))
+function write_rle(path::AbstractString, pattern; rule = nothing)
     return open(io -> write_rle(io, pattern; rule), path, "w")
 end

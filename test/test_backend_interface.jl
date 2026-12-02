@@ -30,14 +30,18 @@ end
 CAC.current_state(::CellLoopBackend, st::CellLoopState) = copy(st.cur)
 CAC.set_state!(::CellLoopBackend, st::CellLoopState, u) = (copyto!(st.cur, u); nothing)
 CAC.read_cell(::CellLoopBackend, st::CellLoopState, I) = st.cur[I]
-CAC.write_cell!(::CellLoopBackend, st::CellLoopState, I, v) = (st.cur[I]=v; nothing)
+CAC.write_cell!(::CellLoopBackend, st::CellLoopState, I, v) = (st.cur[I] = v; nothing)
 
 @testset "backend interface" begin
-    @test issubset([:check_problem, :allocate_state, :advance!, :current_state, :set_state!,
-                    :restart_state!, :update_cell, :resolve_neighbourhood, :offsets_of,
-                    :boundary_lookup, :neighbour_states, :fill_value, :copy_state,
-                    :copy_state!, :convert_cell, :is_masked, :cell_context, :GatedScheme,
-                    :sweep_gates, :gate_open, :visit_order], names(CellularAutomataCore))
+    @test issubset(
+        [
+            :check_problem, :allocate_state, :advance!, :current_state, :set_state!,
+            :restart_state!, :update_cell, :resolve_neighbourhood, :offsets_of,
+            :boundary_lookup, :neighbour_states, :fill_value, :copy_state,
+            :copy_state!, :convert_cell, :is_masked, :cell_context, :GatedScheme,
+            :sweep_gates, :gate_open, :visit_order,
+        ], names(CellularAutomataCore)
+    )
     @test !Base.isexported(CellularAutomataCore, :advance!)
     @test !Base.isexported(CellularAutomataCore, :resolve_neighbourhood)
     @test !Base.isexported(CellularAutomataCore, :boundary_lookup)
@@ -50,24 +54,32 @@ CAC.write_cell!(::CellLoopBackend, st::CellLoopState, I, v) = (st.cur[I]=v; noth
     sir = LocalRule(VonNeumann(1)) do c, n, ctx
         c == 0 &&
             return bernoulli(ctx, 1 - (1 - ctx.p.β * covariate(ctx, :s))^count(==(1), n)) ?
-                   Int8(1) : Int8(0)
+            Int8(1) : Int8(0)
         return c == 1 && bernoulli(ctx, ctx.p.γ, 2) ? Int8(2) : c
     end
     u0 = zeros(Int8, 12, 10)
     u0[6, 5] = 1
     mask = trues(12, 10)
     mask[1:3, :] .= false
-    probs = [CAProblem(sir, u0, 8, (β=0.5, γ=0.2); seed=4, mask,
-                       covariates=(s=rand(rng, 12, 10),),
-                       space=Grid(12, 10; boundary=(Constant(1), Reflecting()))),
-             CAProblem(Life(), Int8.(rand(rng, 0:1, 9, 11)), 6; space=HexGrid(9, 11)),
-             CAProblem(LocalRule((c, n, ctx) -> (a=n[1].b, b=c.a + uniform(ctx)), Moore(1)),
-                       (a=rand(rng, 5, 5), b=rand(rng, 5, 5)), 5; seed=2),
-             CAProblem(LocalRule((c, n, ctx) -> Int8(isodd(sum(n) + c))),
-                       Int8.(rand(rng, 0:1, 15)), 5;
-                       space=GraphSpace(15, [(i, mod1(i + 4, 15)) for i in 1:15]))]
+    probs = [
+        CAProblem(
+            sir, u0, 8, (β = 0.5, γ = 0.2); seed = 4, mask,
+            covariates = (s = rand(rng, 12, 10),),
+            space = Grid(12, 10; boundary = (Constant(1), Reflecting()))
+        ),
+        CAProblem(Life(), Int8.(rand(rng, 0:1, 9, 11)), 6; space = HexGrid(9, 11)),
+        CAProblem(
+            LocalRule((c, n, ctx) -> (a = n[1].b, b = c.a + uniform(ctx)), Moore(1)),
+            (a = rand(rng, 5, 5), b = rand(rng, 5, 5)), 5; seed = 2
+        ),
+        CAProblem(
+            LocalRule((c, n, ctx) -> Int8(isodd(sum(n) + c))),
+            Int8.(rand(rng, 0:1, 15)), 5;
+            space = GraphSpace(15, [(i, mod1(i + 4, 15)) for i in 1:15])
+        ),
+    ]
     for prob in probs
-        sol = solve(prob; backend=ReferenceBackend())
+        sol = solve(prob; backend = ReferenceBackend())
         for t in (0, 3)
             u = sol.u[t + 1]
             stepped = [CAC.update_cell(prob, u, I, t) for I in cells(prob.space)]
@@ -77,21 +89,27 @@ CAC.write_cell!(::CellLoopBackend, st::CellLoopState, I, v) = (st.cur[I]=v; noth
     prob = probs[1]
     @test CAC.update_cell(prob, u0, (2, 5), 0) == 0  # masked: unchanged
     @test CAC.update_cell(prob, u0, 66, 0) ==
-          CAC.update_cell(prob, u0, CartesianIndex(6, 6), 0)
+        CAC.update_cell(prob, u0, CartesianIndex(6, 6), 0)
     # with p = (β=0, γ=0) nothing can change
-    @test all(I -> CAC.update_cell(prob, u0, I, 0, (β=0.0, γ=0.0)) == u0[I],
-              cells(prob.space))
+    @test all(
+        I -> CAC.update_cell(prob, u0, I, 0, (β = 0.0, γ = 0.0)) == u0[I],
+        cells(prob.space)
+    )
 
-    @test_throws ArgumentError CAC.update_cell(CAProblem(Lenia(), zeros(20, 20), 1),
-                                               zeros(20, 20), (1, 1), 0)
+    @test_throws ArgumentError CAC.update_cell(
+        CAProblem(Lenia(), zeros(20, 20), 1),
+        zeros(20, 20), (1, 1), 0
+    )
     block = BlockRule((b, ctx) -> b)
-    @test_throws ArgumentError CAC.update_cell(CAProblem(block, zeros(Int8, 4, 4), 1),
-                                               zeros(Int8, 4, 4), (1, 1), 0)
+    @test_throws ArgumentError CAC.update_cell(
+        CAProblem(block, zeros(Int8, 4, 4), 1),
+        zeros(Int8, 4, 4), (1, 1), 0
+    )
 
     # the backend runs through solve, callbacks and reinit!
     life = CAProblem(Life(), Int8.(rand(rng, 0:1, 16, 16)), 10)
-    @test solve(life; backend=CellLoopBackend()).u == solve(life).u
-    integ = init(life; backend=CellLoopBackend())
+    @test solve(life; backend = CellLoopBackend()).u == solve(life).u
+    integ = init(life; backend = CellLoopBackend())
     step!(integ, 4)
     integ.u[1, 1] = 1
     step!(integ)
@@ -103,9 +121,11 @@ CAC.write_cell!(::CellLoopBackend, st::CellLoopState, I, v) = (st.cur[I]=v; noth
     end
     reinit!(integ)
     @test integ.u == life.u0 && integ.t == 0
-    @test_throws UnsupportedCombinationError solve(life, Stochastic(0.5);
-                                                   backend=CellLoopBackend())
-    @test_throws ArgumentError solve(probs[3]; backend=CellLoopBackend())
+    @test_throws UnsupportedCombinationError solve(
+        life, Stochastic(0.5);
+        backend = CellLoopBackend()
+    )
+    @test_throws ArgumentError solve(probs[3]; backend = CellLoopBackend())
 end
 
 mutable struct _RestartTrackState{U}
@@ -117,8 +137,10 @@ CAC.supports(::_RestartTrackBackend, ::Synchronous) = true
 function CAC.allocate_state(::_RestartTrackBackend, prob, ::Synchronous)
     return _RestartTrackState(CAC.copy_state(prob.u0), 0)
 end
-function CAC.advance!(::_RestartTrackBackend, st::_RestartTrackState, prob, ::Synchronous,
-                      p, t)
+function CAC.advance!(
+        ::_RestartTrackBackend, st::_RestartTrackState, prob, ::Synchronous,
+        p, t
+    )
     return nothing
 end
 CAC.current_state(::_RestartTrackBackend, st::_RestartTrackState) = CAC.copy_state(st.u)
@@ -138,8 +160,8 @@ end
 @testset "public geometry, state-buffer and stepping helpers" begin
     # resolve_neighbourhood and offsets_of across spaces
     torus = Torus(4, 5)
-    grid = Grid(4, 5; boundary=(Reflecting(), Constant(-1)))
-    hex = HexGrid(4, 4; boundary=(Periodic(), Constant(9)))
+    grid = Grid(4, 5; boundary = (Reflecting(), Constant(-1)))
+    hex = HexGrid(4, 4; boundary = (Periodic(), Constant(9)))
     graph = GraphSpace(4, [(1, 2), (2, 3), (3, 4)])
 
     r_torus = CAC.resolve_neighbourhood(nothing, torus)
@@ -169,7 +191,7 @@ end
     @test CAC.boundary_lookup(grid, CartesianIndex(0, 6)) == (CartesianIndex(1, 6), 2)
 
     # Multiple Constant axes: highest-numbered axis wins
-    cgrid = Grid(3, 3; boundary=(Constant(10), Constant(20)))
+    cgrid = Grid(3, 3; boundary = (Constant(10), Constant(20)))
     @test CAC.boundary_lookup(cgrid, CartesianIndex(0, 2)) == (CartesianIndex(0, 2), 1)
     @test CAC.boundary_lookup(cgrid, CartesianIndex(2, 4)) == (CartesianIndex(2, 4), 2)
     @test CAC.boundary_lookup(cgrid, CartesianIndex(0, 4)) == (CartesianIndex(0, 4), 2)
@@ -194,39 +216,41 @@ end
     @test CAC.convert_cell(arr, 7) === Int8(7)
     @test CAC.fill_value(arr, -1) === Int8(-1)
 
-    layered = (a=reshape(Int8.(1:20), 4, 5), b=reshape(Float64.(1:20) ./ 2, 4, 5))
-    @test read_cell(layered, CartesianIndex(2, 3)) === (a=Int8(10), b=5.0)
-    @test read_cell(layered, (2, 3)) === (a=Int8(10), b=5.0)
-    @test read_cell(layered, 10) === (a=Int8(10), b=5.0)
+    layered = (a = reshape(Int8.(1:20), 4, 5), b = reshape(Float64.(1:20) ./ 2, 4, 5))
+    @test read_cell(layered, CartesianIndex(2, 3)) === (a = Int8(10), b = 5.0)
+    @test read_cell(layered, (2, 3)) === (a = Int8(10), b = 5.0)
+    @test read_cell(layered, 10) === (a = Int8(10), b = 5.0)
 
     lay_copy = CAC.copy_state(layered)
     @test lay_copy == layered && lay_copy.a !== layered.a && lay_copy.b !== layered.b
     # Write with reordered keys and convert
-    write_cell!(lay_copy, (2, 3), (b=99, a=7))
-    @test read_cell(lay_copy, (2, 3)) === (a=Int8(7), b=99.0)
-    @test read_cell(layered, (2, 3)) === (a=Int8(10), b=5.0)
+    write_cell!(lay_copy, (2, 3), (b = 99, a = 7))
+    @test read_cell(lay_copy, (2, 3)) === (a = Int8(7), b = 99.0)
+    @test read_cell(layered, (2, 3)) === (a = Int8(10), b = 5.0)
     # Copy in place with reordered layer tuple
-    @test CAC.copy_state!(lay_copy, (b=layered.b, a=layered.a)) === lay_copy
+    @test CAC.copy_state!(lay_copy, (b = layered.b, a = layered.a)) === lay_copy
     @test lay_copy == layered
-    @test CAC.convert_cell(layered, (b=3, a=4)) === (a=Int8(4), b=3.0)
-    @test CAC.fill_value(layered, 2) === (a=Int8(2), b=2.0)
-    @test CAC.fill_value(layered, (; b=-1.5)) === (a=Int8(0), b=-1.5)
+    @test CAC.convert_cell(layered, (b = 3, a = 4)) === (a = Int8(4), b = 3.0)
+    @test CAC.fill_value(layered, 2) === (a = Int8(2), b = 2.0)
+    @test CAC.fill_value(layered, (; b = -1.5)) === (a = Int8(0), b = -1.5)
 
     # neighbour_states on Torus, Grid, HexGrid, GraphSpace, single-array and layered
     vn = CAC.resolve_neighbourhood(VonNeumann(1), torus)
     vn_offs = CAC.offsets_of(vn)
     @test CAC.neighbour_states(torus, arr, CartesianIndex(1, 1), vn_offs) ==
-          (arr[1, 5], arr[4, 1], arr[2, 1], arr[1, 2])
+        (arr[1, 5], arr[4, 1], arr[2, 1], arr[1, 2])
     @test CAC.neighbour_states(torus, arr, CartesianIndex(1, 1), vn) ==
-          CAC.neighbour_states(torus, arr, CartesianIndex(1, 1), vn_offs)
+        CAC.neighbour_states(torus, arr, CartesianIndex(1, 1), vn_offs)
 
     @test CAC.neighbour_states(grid, arr, CartesianIndex(1, 1), vn_offs) ==
-          (Int8(-1), arr[1, 1], arr[2, 1], arr[1, 2])
+        (Int8(-1), arr[1, 1], arr[2, 1], arr[1, 2])
 
-    lay_grid = Grid(4, 5; boundary=(Reflecting(), Constant((; b=-2.5))))
+    lay_grid = Grid(4, 5; boundary = (Reflecting(), Constant((; b = -2.5))))
     @test CAC.neighbour_states(lay_grid, layered, CartesianIndex(1, 1), vn_offs) ==
-          ((a=Int8(0), b=-2.5), read_cell(layered, (1, 1)), read_cell(layered, (2, 1)),
-           read_cell(layered, (1, 2)))
+        (
+        (a = Int8(0), b = -2.5), read_cell(layered, (1, 1)), read_cell(layered, (2, 1)),
+        read_cell(layered, (1, 2)),
+    )
 
     hex_arr = reshape(Int8.(1:16), 4, 4)
     hex_offs = CAC.offsets_of(r_hex)
@@ -240,17 +264,19 @@ end
     @test g_nbrs isa GraphNeighbourStates
     @test collect(g_nbrs) == Int8[10, 30]
     @test collect(CAC.neighbour_states(graph, g_arr, 2)) == Int8[10, 30]
-    g_lay = (a=Int8[1, 2, 3, 4], b=Float64[10, 20, 30, 40])
+    g_lay = (a = Int8[1, 2, 3, 4], b = Float64[10, 20, 30, 40])
     @test collect(CAC.neighbour_states(graph, g_lay, 2)) ==
-          [(a=Int8(1), b=10.0), (a=Int8(3), b=30.0)]
+        [(a = Int8(1), b = 10.0), (a = Int8(3), b = 30.0)]
 
     # Stepping & environment hooks: is_masked, cell_context, GatedScheme, sweep_gates,
     # gate_open, visit_order, restart_state!
     mask = trues(4, 5)
     mask[1, 1] = false
     cov = reshape(Float64.(1:20), 4, 5)
-    prob = CAProblem(LocalRule((c, n, ctx) -> c), arr, 3, (α=0.25,); space=grid, seed=7,
-                     mask, covariates=(c=cov,))
+    prob = CAProblem(
+        LocalRule((c, n, ctx) -> c), arr, 3, (α = 0.25,); space = grid, seed = 7,
+        mask, covariates = (c = cov,)
+    )
     @test CAC.is_masked(nothing, CartesianIndex(1, 1)) == false
     @test CAC.is_masked(mask, CartesianIndex(1, 1)) == true
     @test CAC.is_masked(mask, (1, 1)) == true
@@ -258,10 +284,10 @@ end
     @test CAC.is_masked(prob, CartesianIndex(1, 1)) == true
     @test CAC.is_masked(prob, CartesianIndex(2, 2)) == false
 
-    ctx = CAC.cell_context(prob, (α=0.5,), CartesianIndex(2, 3), 4, 10)
+    ctx = CAC.cell_context(prob, (α = 0.5,), CartesianIndex(2, 3), 4, 10)
     @test ctx isa CellContext
-    @test ctx.p == (α=0.5,) && ctx.index == CartesianIndex(2, 3) && ctx.t == 4 &&
-          ctx.cellid == 10 && ctx.seed == UInt64(7)
+    @test ctx.p == (α = 0.5,) && ctx.index == CartesianIndex(2, 3) && ctx.t == 4 &&
+        ctx.cellid == 10 && ctx.seed == UInt64(7)
     @test covariate(ctx, :c) == cov[2, 3]
 
     @test Synchronous() isa CAC.GatedScheme
@@ -284,14 +310,14 @@ end
     @test CAC.gate_open(st_gate, ctx, CartesianIndex(2, 3)) == (uniform(ctx, 0) < 0.5)
     st32_gate = only(CAC.sweep_gates(Stochastic(0.5f0)))
     @test CAC.gate_open(st32_gate, ctx, CartesianIndex(2, 3)) ==
-          (uniform(Float32, ctx, 0) < 0.5f0)
+        (uniform(Float32, ctx, 0) < 0.5f0)
 
     order = CAC.visit_order(prob, 2)
     @test order == CAC.visit_order(grid, 7, 2)
     @test sort(order) == collect(1:length(grid))
 
     # restart_state! called on reinit!
-    integ = init(prob; backend=_RestartTrackBackend())
+    integ = init(prob; backend = _RestartTrackBackend())
     @test integ.state.restarts == 0
     reinit!(integ)
     @test integ.state.restarts == 1
@@ -300,11 +326,11 @@ end
     @test CAC._resolve(nothing, torus) == r_torus
     @test CAC._offsets_of(r_torus) === CAC.offsets_of(r_torus)
     @test CAC._boundary_lookup(grid, CartesianIndex(0, 6)) ==
-          CAC.boundary_lookup(grid, CartesianIndex(0, 6))
+        CAC.boundary_lookup(grid, CartesianIndex(0, 6))
     @test CAC._neighbour_states(torus, arr, CartesianIndex(1, 1), vn_offs) ==
-          CAC.neighbour_states(torus, arr, CartesianIndex(1, 1), vn_offs)
-    @test CAC._fill_value(layered, (; b=-1.5)) === CAC.fill_value(layered, (; b=-1.5))
-    @test CAC._convert_cell(layered, (b=3, a=4)) === CAC.convert_cell(layered, (b=3, a=4))
+        CAC.neighbour_states(torus, arr, CartesianIndex(1, 1), vn_offs)
+    @test CAC._fill_value(layered, (; b = -1.5)) === CAC.fill_value(layered, (; b = -1.5))
+    @test CAC._convert_cell(layered, (b = 3, a = 4)) === CAC.convert_cell(layered, (b = 3, a = 4))
     @test CAC._copy_state(arr) == arr
     @test CAC._gates(Checkerboard()) == cb_gates
 end

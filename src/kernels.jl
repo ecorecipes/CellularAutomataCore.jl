@@ -22,7 +22,7 @@ struct GaussianKernel <: DispersalKernel
     σ::Float64
     radius::Int
 end
-function GaussianKernel(σ::Real; radius::Integer=ceil(Int, 3σ))
+function GaussianKernel(σ::Real; radius::Integer = ceil(Int, 3σ))
     σ > 0 || throw(ArgumentError("σ must be positive, got $σ"))
     radius >= 1 || throw(ArgumentError("radius must be at least 1, got $radius"))
     return GaussianKernel(Float64(σ), Int(radius))
@@ -39,7 +39,7 @@ struct ExponentialKernel <: DispersalKernel
     scale::Float64
     radius::Int
 end
-function ExponentialKernel(scale::Real; radius::Integer=ceil(Int, 5scale))
+function ExponentialKernel(scale::Real; radius::Integer = ceil(Int, 5scale))
     scale > 0 || throw(ArgumentError("scale must be positive, got $scale"))
     radius >= 1 || throw(ArgumentError("radius must be at least 1, got $radius"))
     return ExponentialKernel(Float64(scale), Int(radius))
@@ -56,7 +56,7 @@ struct PowerLawKernel <: DispersalKernel
     α::Float64
     radius::Int
 end
-function PowerLawKernel(α::Real; radius::Integer=10)
+function PowerLawKernel(α::Real; radius::Integer = 10)
     α > 0 || throw(ArgumentError("α must be positive, got $α"))
     radius >= 1 || throw(ArgumentError("radius must be at least 1, got $radius"))
     return PowerLawKernel(Float64(α), Int(radius))
@@ -88,7 +88,7 @@ struct LeniaKernel <: DispersalKernel
     radius::Int
     peaks::Vector{Float64}
 end
-function LeniaKernel(R::Integer; peaks=(1.0,))
+function LeniaKernel(R::Integer; peaks = (1.0,))
     R >= 1 || throw(ArgumentError("R must be at least 1, got $R"))
     isempty(peaks) && throw(ArgumentError("at least one peak is needed"))
     return LeniaKernel(Int(R), collect(Float64, peaks))
@@ -112,7 +112,7 @@ increasing column index, "east", and `π/2` along decreasing row index,
 `direction` is multiplied by `exp(strength * cos(θ))`, a von Mises tilt. Use it
 for wind- or slope-driven dispersal.
 """
-struct AnisotropicKernel{K<:DispersalKernel} <: DispersalKernel
+struct AnisotropicKernel{K <: DispersalKernel} <: DispersalKernel
     base::K
     direction::Float64
     strength::Float64
@@ -151,8 +151,8 @@ struct EmpiricalKernel <: DispersalKernel
 end
 _kernel_radius(k::EmpiricalKernel) = maximum(size(k.weights) .÷ 2)
 
-_distance(::Lattice{N,Square}, o) where {N} = sqrt(sum(abs2, Tuple(o)))
-function _distance(::Lattice{2,Hex}, o)
+_distance(::Lattice{N, Square}, o) where {N} = sqrt(sum(abs2, Tuple(o)))
+function _distance(::Lattice{2, Hex}, o)
     q, r = Tuple(o)
     return hypot(sqrt(3) * (q + r / 2), 1.5r) / sqrt(3)
 end
@@ -171,15 +171,17 @@ julia> length(offsets), sum(weights)
 (5, 1.0)
 ```
 """
-function kernel_weights(kernel::DispersalKernel, space::Lattice{N};
-                        include_centre::Bool=true) where {N}
+function kernel_weights(
+        kernel::DispersalKernel, space::Lattice{N};
+        include_centre::Bool = true
+    ) where {N}
     r = _kernel_radius(kernel)
     offsets = CartesianIndex{N}[]
     weights = Float64[]
     for o in CartesianIndices(ntuple(_ -> (-r):r, N))
         all(iszero, Tuple(o)) && !include_centre && continue
         d = _distance(space, o)
-        d <= r + 1e-9 || continue
+        d <= r + 1.0e-9 || continue
         w = Float64(_kernel_value(kernel, d, Tuple(o)))
         w > 0 && (push!(offsets, o); push!(weights, w))
     end
@@ -187,8 +189,10 @@ function kernel_weights(kernel::DispersalKernel, space::Lattice{N};
         throw(ArgumentError("kernel $kernel has no positive weight on $space"))
     return offsets, weights ./ sum(weights)
 end
-function kernel_weights(kernel::EmpiricalKernel, space::Lattice{2};
-                        include_centre::Bool=true)
+function kernel_weights(
+        kernel::EmpiricalKernel, space::Lattice{2};
+        include_centre::Bool = true
+    )
     c = (size(kernel.weights) .+ 1) .÷ 2
     offsets = CartesianIndex{2}[]
     weights = Float64[]
@@ -201,12 +205,22 @@ function kernel_weights(kernel::EmpiricalKernel, space::Lattice{2};
     isempty(weights) && throw(ArgumentError("the empirical kernel has no positive weight"))
     return offsets, weights ./ sum(weights)
 end
-function kernel_weights(kernel::EmpiricalKernel, space::Lattice; include_centre::Bool=true)
-    return throw(IncompatibleSpaceError("EmpiricalKernel", _describe(space),
-                                        "an empirical kernel matrix is two-dimensional"))
+function kernel_weights(kernel::EmpiricalKernel, space::Lattice; include_centre::Bool = true)
+    return throw(
+        IncompatibleSpaceError(
+            "EmpiricalKernel", _describe(space),
+            "an empirical kernel matrix is two-dimensional"
+        )
+    )
 end
-function kernel_weights(kernel::DispersalKernel, space::GraphSpace;
-                        include_centre::Bool=true)
-    return throw(IncompatibleSpaceError(string(nameof(typeof(kernel))), _describe(space),
-                                        "dispersal kernels need a lattice"))
+function kernel_weights(
+        kernel::DispersalKernel, space::GraphSpace;
+        include_centre::Bool = true
+    )
+    return throw(
+        IncompatibleSpaceError(
+            string(nameof(typeof(kernel))), _describe(space),
+            "dispersal kernels need a lattice"
+        )
+    )
 end

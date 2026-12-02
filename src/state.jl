@@ -1,7 +1,7 @@
 # States. A state is an array the size of its space, or a NamedTuple of such arrays (one per
 # layer, structure-of-arrays). A cell of a layered state is the NamedTuple of its layer values.
 
-const LayeredState = NamedTuple{<:Any,<:Tuple{Vararg{AbstractArray}}}
+const LayeredState = NamedTuple{<:Any, <:Tuple{Vararg{AbstractArray}}}
 
 """
     read_cell(u, I)
@@ -109,8 +109,12 @@ function _check_shape(u::LayeredState, space)
     isempty(u) && throw(ArgumentError("a layered state needs at least one layer"))
     for (k, a) in pairs(u)
         size(a) == size(space) ||
-            throw(StateShapeError("layer $(repr(k)) of the initial state", size(space),
-                                  size(a)))
+            throw(
+            StateShapeError(
+                "layer $(repr(k)) of the initial state", size(space),
+                size(a)
+            )
+        )
     end
     return nothing
 end
@@ -127,7 +131,7 @@ _check_boundary(u, ::AbstractBoundary, space) = nothing
 _check_boundary(u, b::Constant, space) = _check_fill(u, b.value, space)
 
 _holds(T, x) = true
-function _holds(::Type{T}, x::Number) where {T<:Number}
+function _holds(::Type{T}, x::Number) where {T <: Number}
     try
         convert(T, x)
         return true
@@ -138,8 +142,10 @@ function _holds(::Type{T}, x::Number) where {T<:Number}
 end
 
 function _boundary_mismatch(v, space, msg)
-    return IncompatibleSpaceError("the boundary Constant($(repr(v)))", _describe(space),
-                                  msg)
+    return IncompatibleSpaceError(
+        "the boundary Constant($(repr(v)))", _describe(space),
+        msg
+    )
 end
 
 function _check_fill(u::AbstractArray, v, space)
@@ -152,20 +158,32 @@ end
 function _check_fill(u::LayeredState, v::NamedTuple, space)
     unknown = Tuple(k for k in keys(v) if !haskey(u, k))
     isempty(unknown) ||
-        throw(_boundary_mismatch(v, space,
-                                 "the state has no layer $(join(map(repr, unknown), ", ")); its layers are $(keys(u))"))
+        throw(
+        _boundary_mismatch(
+            v, space,
+            "the state has no layer $(join(map(repr, unknown), ", ")); its layers are $(keys(u))"
+        )
+    )
     for (k, x) in pairs(v)
         _holds(eltype(u[k]), x) ||
-            throw(_boundary_mismatch(v, space,
-                                     "layer $(repr(k)) of $(eltype(u[k])) cannot hold $x"))
+            throw(
+            _boundary_mismatch(
+                v, space,
+                "layer $(repr(k)) of $(eltype(u[k])) cannot hold $x"
+            )
+        )
     end
     return nothing
 end
 function _check_fill(u::LayeredState, v, space)
     for (k, a) in pairs(u)
         _holds(eltype(a), v) ||
-            throw(_boundary_mismatch(v, space,
-                                     "a number fills every layer, and layer $(repr(k)) of $(eltype(a)) cannot hold it; name the layers to give them their own values, as in Constant((; $(k)=...))"))
+            throw(
+            _boundary_mismatch(
+                v, space,
+                "a number fills every layer, and layer $(repr(k)) of $(eltype(a)) cannot hold it; name the layers to give them their own values, as in Constant((; $(k)=...))"
+            )
+        )
     end
     return nothing
 end
@@ -210,7 +228,7 @@ julia> single_seed(5)
  0
 ```
 """
-function single_seed(dims::Integer...; value=1, T::Type=Int8)
+function single_seed(dims::Integer...; value = 1, T::Type = Int8)
     u = zeros(T, dims...)
     u[CartesianIndex(map(n -> cld(n, 2), dims))] = value
     return u
@@ -223,8 +241,10 @@ Copy the array `pattern` into the state `u` with its first cell at the index
 `corner` (a tuple or `CartesianIndex`), or centred in `u` when `corner` is
 `nothing`. Returns `u`. Useful with patterns read by [`parse_rle`](@ref).
 """
-function place!(u::AbstractArray{T,N}, pattern::AbstractArray{<:Any,N},
-                corner=nothing) where {T,N}
+function place!(
+        u::AbstractArray{T, N}, pattern::AbstractArray{<:Any, N},
+        corner = nothing
+    ) where {T, N}
     any(size(pattern) .> size(u)) &&
         throw(ArgumentError("pattern of size $(size(pattern)) does not fit in a state of size $(size(u))"))
     c = corner === nothing ? (size(u) .- size(pattern)) .÷ 2 .+ 1 : Tuple(corner)
@@ -255,7 +275,7 @@ u = ones(Int8, 100, 100)
 disturb!(u, Xoshiro(1); fraction=0.3)   # clear about 30% of the occupied cells
 ```
 """
-function disturb!(u::AbstractArray, rng; fraction::Real, value=nothing, from=nothing)
+function disturb!(u::AbstractArray, rng; fraction::Real, value = nothing, from = nothing)
     0 <= fraction <= 1 || throw(ArgumentError("fraction must be in [0, 1], got $fraction"))
     v = value === nothing ? zero(eltype(u)) : convert(eltype(u), value)
     for i in eachindex(u)

@@ -21,7 +21,7 @@ end
 # Whether a value is data rather than the raster's missing value.
 _isdata(v, mv) = !ismissing(v) && (mv === nothing || ismissing(mv) || !isequal(v, mv))
 
-function CAC.raster_space(r::AbstractRaster; boundary=CAC.Constant(0))
+function CAC.raster_space(r::AbstractRaster; boundary = CAC.Constant(0))
     a = _checked(r)
     return CAC.Grid(size(a, 1), size(a, 2); boundary)
 end
@@ -34,20 +34,26 @@ function CAC.raster_mask(r::AbstractRaster)
     return Bool[_isdata(v, mv) for v in first_time]
 end
 
-function CAC.raster_covariate(r::AbstractRaster; missing_as=0, T::Type=Float64)
+function CAC.raster_covariate(r::AbstractRaster; missing_as = 0, T::Type = Float64)
     a = _checked(r)
     mv = Rasters.missingval(a)
     return T[_isdata(v, mv) ? T(v) : T(missing_as) for v in parent(a)]
 end
 
-function CAC.state_raster(u::AbstractArray, template::AbstractRaster; missingval=nothing,
-                          mask=nothing, name=:state)
+function CAC.state_raster(
+        u::AbstractArray, template::AbstractRaster; missingval = nothing,
+        mask = nothing, name = :state
+    )
     t = _checked(template)
     d = (dims(t, X), dims(t, Y))
     size(u) == (length(d[1]), length(d[2])) ||
-        throw(CAC.StateShapeError("a state written on the raster",
-                                  (length(d[1]), length(d[2])),
-                                  size(u)))
+        throw(
+        CAC.StateShapeError(
+            "a state written on the raster",
+            (length(d[1]), length(d[2])),
+            size(u)
+        )
+    )
     if mask === nothing
         return Raster(copy(u), d; missingval, name)
     end
@@ -56,12 +62,14 @@ function CAC.state_raster(u::AbstractArray, template::AbstractRaster; missingval
     missingval === nothing &&
         throw(ArgumentError("a mask needs a missingval for the cells outside it"))
     data = [mask[I] ? u[I] : convert(eltype(u), missingval) for I in CartesianIndices(u)]
-    return Raster(data, d; missingval=convert(eltype(u), missingval), name)
+    return Raster(data, d; missingval = convert(eltype(u), missingval), name)
 end
 
 function CAC.state_raster(u::NamedTuple, template::AbstractRaster; kwargs...)
-    layers = map((k, a) -> CAC.state_raster(a, template; name=k, kwargs...), keys(u),
-                 values(u))
+    layers = map(
+        (k, a) -> CAC.state_raster(a, template; name = k, kwargs...), keys(u),
+        values(u)
+    )
     return RasterStack(NamedTuple{keys(u)}(layers))
 end
 

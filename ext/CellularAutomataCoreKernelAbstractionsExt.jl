@@ -22,15 +22,15 @@ end
 Adapt.adapt_storage(to::_ToDevice, a::BitArray) = Adapt.adapt_storage(to, Array(a))
 _to_device(device, x) = Adapt.adapt(_ToDevice(device), x)
 
-function CAC.GPUBackend(a::AbstractArray; workgroupsize::Integer=256)
+function CAC.GPUBackend(a::AbstractArray; workgroupsize::Integer = 256)
     return GPUBackend(KernelAbstractions.get_backend(a), Int(workgroupsize))
 end
 
-mutable struct _DeviceState{U,N,F,R,C,M,Fl}
+mutable struct _DeviceState{U, N, F, R, C, M, Fl}
     cur::U
     next::U
     halo::Int
-    dims::NTuple{N,Int}
+    dims::NTuple{N, Int}
     shift::CartesianIndex{N}
     fieldvals::F
     rule::R
@@ -41,8 +41,12 @@ end
 
 function CAC.check_problem(b::GPUBackend, prob, scheme)
     prob.space isa Lattice ||
-        throw(IncompatibleSpaceError("GPUBackend", CAC._describe(prob.space),
-                                     "needs a lattice"))
+        throw(
+        IncompatibleSpaceError(
+            "GPUBackend", CAC._describe(prob.space),
+            "needs a lattice"
+        )
+    )
     any(f -> f.fft, values(prob.fields)) &&
         throw(ArgumentError("GPUBackend computes kernel fields directly; use method=:direct"))
     return nothing
@@ -52,10 +56,12 @@ function CAC.allocate_state(b::GPUBackend{<:KernelAbstractions.Backend}, prob, s
     host = CAC.allocate_state(ArrayBackend(false), prob, scheme)::_HaloState
     dev = b.device
     mask = prob.mask === nothing ? nothing : _to_device(dev, Array{Bool}(prob.mask))
-    return _DeviceState(_to_device(dev, host.cur), _to_device(dev, host.next), host.halo,
-                        host.dims, host.shift, _to_device(dev, host.fieldvals),
-                        _to_device(dev, prob.rule), _to_device(dev, prob.covariates), mask,
-                        _to_device(dev, prob.fields))
+    return _DeviceState(
+        _to_device(dev, host.cur), _to_device(dev, host.next), host.halo,
+        host.dims, host.shift, _to_device(dev, host.fieldvals),
+        _to_device(dev, prob.rule), _to_device(dev, prob.covariates), mask,
+        _to_device(dev, prob.fields)
+    )
 end
 
 @inline function _outside(K::CartesianIndex{N}, dims) where {N}
@@ -85,7 +91,7 @@ end
 
 function _fill_halo!(b::GPUBackend, st::_DeviceState, space)
     kernel! = _halo_kernel!(b.device, b.workgroupsize)
-    kernel!(st.cur, space, st.dims, st.shift; ndrange=st.dims .+ 2 * st.halo)
+    kernel!(st.cur, space, st.dims, st.shift; ndrange = st.dims .+ 2 * st.halo)
     return nothing
 end
 
@@ -93,16 +99,18 @@ function CAC.advance!(b::GPUBackend, st::_DeviceState, prob, scheme::_GatedSchem
     _fill_halo!(b, st, prob.space)
     field! = _field_kernel!(b.device, b.workgroupsize)
     foreach(values(st.fields), values(st.fieldvals)) do rf, out
-        return field!(out, st.cur, rf, st.shift; ndrange=st.dims)
+        return field!(out, st.cur, rf, st.shift; ndrange = st.dims)
     end
     env = _Env(_to_device(b.device, p), st.covariates, st.fieldvals, st.mask, prob.seed)
     sweep! = _sweep_kernel!(b.device, b.workgroupsize)
     lin = LinearIndices(st.dims)
     for (k, gate) in enumerate(_gates(scheme))
         k > 1 && _fill_halo!(b, st, prob.space)
-        sweep!(st.next, st.cur, st.rule, prob.neighbours.offsets, st.shift, lin, env, t,
-               gate;
-               ndrange=st.dims)
+        sweep!(
+            st.next, st.cur, st.rule, prob.neighbours.offsets, st.shift, lin, env, t,
+            gate;
+            ndrange = st.dims
+        )
         st.cur, st.next = st.next, st.cur
     end
     _synchronize(b.device)
@@ -119,7 +127,7 @@ end
 _host(a::AbstractArray) = Array(a)
 _host(u::NamedTuple) = map(Array, u)
 
-function _interior(st::_DeviceState{U,N}) where {U,N}
+function _interior(st::_DeviceState{U, N}) where {U, N}
     return ntuple(i -> (st.halo + 1):(st.halo + st.dims[i]), N)
 end
 
@@ -135,7 +143,7 @@ function CAC.set_state!(b::GPUBackend, st::_DeviceState, u)
         CAC._write!(h, I + st.shift, CAC._read(u, I))
     end
     st.cur isa AbstractArray ? copyto!(st.cur, h) :
-    foreach(copyto!, values(st.cur), values(h))
+        foreach(copyto!, values(st.cur), values(h))
     return nothing
 end
 

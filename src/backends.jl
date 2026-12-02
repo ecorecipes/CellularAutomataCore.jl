@@ -55,7 +55,7 @@ per slab. The result does not depend on the thread count. Runs every scheme.
 struct ArrayBackend <: AbstractBackend
     threaded::Bool
 end
-ArrayBackend(; threaded::Bool=Threads.nthreads() > 1) = ArrayBackend(threaded)
+ArrayBackend(; threaded::Bool = Threads.nthreads() > 1) = ArrayBackend(threaded)
 
 """
     GPUBackend(device; workgroupsize=256)
@@ -84,7 +84,7 @@ struct GPUBackend{D} <: AbstractBackend
     device::D
     workgroupsize::Int
 end
-GPUBackend(device; workgroupsize::Integer=256) = GPUBackend(device, Int(workgroupsize))
+GPUBackend(device; workgroupsize::Integer = 256) = GPUBackend(device, Int(workgroupsize))
 
 """
     supports(backend, scheme) -> Bool
@@ -146,8 +146,10 @@ Used by `reinit!` and to apply changes callbacks make to `integ.u`. Part of the
 backend interface.
 """
 function set_state! end
-function supports(::Union{ArrayBackend,ReferenceBackend},
-                  ::Union{_GatedScheme,RandomSequential,Margolus})
+function supports(
+        ::Union{ArrayBackend, ReferenceBackend},
+        ::Union{_GatedScheme, RandomSequential, Margolus}
+    )
     return true
 end
 supports(::GPUBackend, ::_GatedScheme) = true
@@ -176,11 +178,13 @@ boundary.
     end
     return CartesianIndex(map(first, mapped)), out
 end
-@inline function boundary_lookup(space::Lattice{N}, K::NTuple{N,Integer}) where {N}
+@inline function boundary_lookup(space::Lattice{N}, K::NTuple{N, Integer}) where {N}
     return boundary_lookup(space, CartesianIndex(Int.(K)))
 end
-@inline _boundary_lookup(space::Lattice{N}, K::CartesianIndex{N}) where {N} = boundary_lookup(space,
-                                                                                              K)
+@inline _boundary_lookup(space::Lattice{N}, K::CartesianIndex{N}) where {N} = boundary_lookup(
+    space,
+    K
+)
 
 # The value of the Constant boundary on axis d, unrolled over the boundary tuple so the result
 # type is the cell type (needed inside GPU kernels).
@@ -212,14 +216,16 @@ The vector of neighbour states a rule receives on a [`GraphSpace`](@ref), in
 the order of the graph's neighbour list for the cell. It does not copy the
 state.
 """
-struct GraphNeighbourStates{T,U} <: AbstractVector{T}
+struct GraphNeighbourStates{T, U} <: AbstractVector{T}
     u::U
     idx::Vector{Int}
 end
-GraphNeighbourStates(u, idx) = GraphNeighbourStates{typeof(_read(u, 1)),typeof(u)}(u, idx)
+GraphNeighbourStates(u, idx) = GraphNeighbourStates{typeof(_read(u, 1)), typeof(u)}(u, idx)
 Base.size(n::GraphNeighbourStates) = (length(n.idx),)
-Base.@propagate_inbounds Base.getindex(n::GraphNeighbourStates, k::Int) = _read(n.u,
-                                                                                n.idx[k])
+Base.@propagate_inbounds Base.getindex(n::GraphNeighbourStates, k::Int) = _read(
+    n.u,
+    n.idx[k]
+)
 
 """
     CellularAutomataCore.neighbour_states(space::Lattice, u, I, offs) -> Tuple
@@ -229,7 +235,7 @@ The neighbour values of cell `I` in state `u` on `space`, applying boundary
 conditions on a [`Lattice`](@ref). `offs` is an [`Offsets`](@ref) object or its
 tuple of `CartesianIndex` offsets from [`CellularAutomataCore.offsets_of`](@ref).
 """
-function neighbour_states(space::GraphSpace, u, i, offs=())
+function neighbour_states(space::GraphSpace, u, i, offs = ())
     return GraphNeighbourStates(u, space.neighbours[i])
 end
 @inline function neighbour_states(space::Lattice, u, I, offs::Offsets)
@@ -242,7 +248,7 @@ end
 
 # ------------------------------------------------------------------ plain (unpadded) states
 
-mutable struct _PlainState{U,F}
+mutable struct _PlainState{U, F}
     cur::U
     next::U
     fieldvals::F
@@ -300,10 +306,10 @@ same random numbers as every backend. A masked cell keeps its state. `I` is a
 A building block for backends that run their own engine. Problems with kernel
 fields, [`BlockRule`](@ref)s and [`EventRule`](@ref)s are not supported.
 """
-function update_cell(prob, u, I, t::Integer, p=prob.p)
+function update_cell(prob, u, I, t::Integer, p = prob.p)
     isempty(prob.fields) ||
         throw(ArgumentError("update_cell does not compute kernel fields; use ArrayBackend"))
-    prob.rule isa Union{BlockRule,EventRule} &&
+    prob.rule isa Union{BlockRule, EventRule} &&
         throw(ArgumentError("update_cell needs a local rule, not $(nameof(typeof(prob.rule)))"))
     space = prob.space
     J = _cell_index(space, I)
@@ -363,10 +369,14 @@ function _margolus_sweep!(u, f::F, env, (n1, n2), t) where {F}
     for bj in 0:(n2 ÷ 2 - 1), bi in 0:(n1 ÷ 2 - 1)
         i1, j1 = mod1(2bi + 1 + off, n1), mod1(2bj + 1 + off, n2)
         i2, j2 = mod1(i1 + 1, n1), mod1(j1 + 1, n2)
-        idx = (CartesianIndex(i1, j1), CartesianIndex(i2, j1), CartesianIndex(i1, j2),
-               CartesianIndex(i2, j2))
-        (_masked(env.mask, idx[1]) || _masked(env.mask, idx[2]) ||
-         _masked(env.mask, idx[3]) || _masked(env.mask, idx[4])) && continue
+        idx = (
+            CartesianIndex(i1, j1), CartesianIndex(i2, j1), CartesianIndex(i1, j2),
+            CartesianIndex(i2, j2),
+        )
+        (
+            _masked(env.mask, idx[1]) || _masked(env.mask, idx[2]) ||
+                _masked(env.mask, idx[3]) || _masked(env.mask, idx[4])
+        ) && continue
         block = (_read(u, idx[1]), _read(u, idx[2]), _read(u, idx[3]), _read(u, idx[4]))
         new = f(block, _context(env, idx[1], t, lin[idx[1]]))
         for k in 1:4                                   # unrolled by the compiler: a 4-tuple
@@ -392,11 +402,11 @@ end
 
 # ------------------------------------------------------------------ array backend (halo)
 
-mutable struct _HaloState{U,N,F,C}
+mutable struct _HaloState{U, N, F, C}
     cur::U
     next::U
     halo::Int
-    dims::NTuple{N,Int}
+    dims::NTuple{N, Int}
     shift::CartesianIndex{N}
     fieldvals::F
     fftcaches::C
@@ -425,14 +435,20 @@ function allocate_state(b::ArrayBackend, prob, scheme)
 end
 
 # Refresh the halo of the current state from the boundary conditions.
-function _fill_halo!(st::_HaloState{U,N}, space::Lattice{N}) where {U,N}
+function _fill_halo!(st::_HaloState{U, N}, space::Lattice{N}) where {U, N}
     h = st.halo
     full = ntuple(i -> 1:(st.dims[i] + 2h), Val(N))
     for d in 1:N, side in (1, 2)
         r = side == 1 ? (1:h) : ((st.dims[d] + h + 1):(st.dims[d] + 2h))
-        _fill_halo_slab!(st.cur, space,
-                         CartesianIndices(ntuple(i -> i == d ? r : full[i],
-                                                 Val(N))), st.shift)
+        _fill_halo_slab!(
+            st.cur, space,
+            CartesianIndices(
+                ntuple(
+                    i -> i == d ? r : full[i],
+                    Val(N)
+                )
+            ), st.shift
+        )
     end
     return nothing
 end
@@ -468,8 +484,12 @@ function _sweep_lattice!(next, cur, rule, offs, shift, dims, env, t, gate, threa
             lo = div((c - 1) * nlast, nchunks) + 1
             hi = div(c * nlast, nchunks)
             for I in
-                CartesianIndices(ntuple(d -> d == length(dims) ? (lo:hi) : (1:dims[d]),
-                                        length(dims)))
+                CartesianIndices(
+                    ntuple(
+                        d -> d == length(dims) ? (lo:hi) : (1:dims[d]),
+                        length(dims)
+                    )
+                )
                 _update_cell!(next, cur, rule, offs, shift, lin, env, t, gate, I)
             end
         end
@@ -482,11 +502,15 @@ function _sweep_lattice!(next, cur, rule, offs, shift, dims, env, t, gate, threa
 end
 
 function _array_fields!(st::_HaloState, prob, threaded)
-    foreach(values(prob.fields), values(st.fieldvals),
-            values(st.fftcaches)) do rf, out, cache
+    foreach(
+        values(prob.fields), values(st.fieldvals),
+        values(st.fftcaches)
+    ) do rf, out, cache
         if rf.fft
-            _compute_field_fft!(out, rf, _source_array(rf, st.cur, st.shift, st.dims),
-                                cache)
+            _compute_field_fft!(
+                out, rf, _source_array(rf, st.cur, st.shift, st.dims),
+                cache
+            )
         else
             _compute_field_padded!(out, rf, st.cur, st.shift, st.dims, threaded)
         end
@@ -501,15 +525,19 @@ function advance!(b::ArrayBackend, st::_HaloState, prob, scheme::_GatedScheme, p
     offs = prob.neighbours.offsets
     for (k, gate) in enumerate(_gates(scheme))
         k > 1 && _fill_halo!(st, prob.space)
-        _sweep_lattice!(st.next, st.cur, prob.rule, offs, st.shift, st.dims, env, t, gate,
-                        b.threaded)
+        _sweep_lattice!(
+            st.next, st.cur, prob.rule, offs, st.shift, st.dims, env, t, gate,
+            b.threaded
+        )
         swap!(st)
     end
     return nothing
 end
 function advance!(::ArrayBackend, st::_PlainState, prob, scheme, params, t)
-    return _advance_plain!(st, prob, scheme,
-                           params, t)
+    return _advance_plain!(
+        st, prob, scheme,
+        params, t
+    )
 end
 
 function swap!(st::_HaloState)
@@ -517,7 +545,7 @@ function swap!(st::_HaloState)
     return nothing
 end
 
-function _interior(st::_HaloState{U,N}) where {U,N}
+function _interior(st::_HaloState{U, N}) where {U, N}
     return ntuple(i -> (st.halo + 1):(st.halo + st.dims[i]), N)
 end
 

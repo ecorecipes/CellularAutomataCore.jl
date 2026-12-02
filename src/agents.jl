@@ -58,7 +58,7 @@ also runs [`Gillespie`](@ref): the cells change event by event as on
 [`ArrayBackend`](@ref), and the mobile agents act at every whole time (the
 run stops there for them), seeing the time as an integer.
 """
-struct AgentsBackend{A,I,G,M} <: AbstractBackend
+struct AgentsBackend{A, I, G, M} <: AbstractBackend
     mode::Symbol
     agent_type::A
     init!::I
@@ -66,11 +66,15 @@ struct AgentsBackend{A,I,G,M} <: AbstractBackend
     model_step!::M
     threaded::Bool
 end
-function AgentsBackend(mode::Symbol=:grid; agent_type=nothing, (init!)=nothing,
-                       (agent_step!)=nothing, (model_step!)=nothing,
-                       threaded::Bool=Threads.nthreads() > 1)
-    return AgentsBackend(_check_mode(mode), agent_type, init!, agent_step!, model_step!,
-                         threaded)
+function AgentsBackend(
+        mode::Symbol = :grid; agent_type = nothing, (init!) = nothing,
+        (agent_step!) = nothing, (model_step!) = nothing,
+        threaded::Bool = Threads.nthreads() > 1
+    )
+    return AgentsBackend(
+        _check_mode(mode), agent_type, init!, agent_step!, model_step!,
+        threaded
+    )
 end
 
 """
@@ -102,23 +106,27 @@ also runs [`Gillespie`](@ref): the cells change event by event as on
 [`ArrayBackend`](@ref), and the mobile agents act at every whole time (the
 run stops there for them), seeing the time as an integer.
 """
-struct ArkBackend{C<:Tuple,I,U} <: AbstractBackend
+struct ArkBackend{C <: Tuple, I, U} <: AbstractBackend
     mode::Symbol
     components::C
     init!::I
     update!::U
     threaded::Bool
 end
-function ArkBackend(mode::Symbol=:grid; components::Tuple=(), (init!)=nothing,
-                    (update!)=nothing, threaded::Bool=Threads.nthreads() > 1)
+function ArkBackend(
+        mode::Symbol = :grid; components::Tuple = (), (init!) = nothing,
+        (update!) = nothing, threaded::Bool = Threads.nthreads() > 1
+    )
     return ArkBackend(_check_mode(mode), components, init!, update!, threaded)
 end
 
-const _AgentBackend = Union{AgentsBackend,ArkBackend}
+const _AgentBackend = Union{AgentsBackend, ArkBackend}
 
 function Base.show(io::IO, b::AgentsBackend)
-    return print(io, "AgentsBackend(:", b.mode,
-                 b.agent_type === nothing ? "" : "; agent_type=$(b.agent_type)", ")")
+    return print(
+        io, "AgentsBackend(:", b.mode,
+        b.agent_type === nothing ? "" : "; agent_type=$(b.agent_type)", ")"
+    )
 end
 Base.show(io::IO, b::ArkBackend) = print(io, "ArkBackend(:", b.mode, ")")
 
@@ -152,7 +160,7 @@ function _host(b::AbstractBackend, st)
     return throw(ArgumentError("agent_model needs AgentsBackend or ArkBackend, not $b"))
 end
 
-supports(::_AgentBackend, ::Union{_GatedScheme,RandomSequential,Margolus,Gillespie}) = true
+supports(::_AgentBackend, ::Union{_GatedScheme, RandomSequential, Margolus, Gillespie}) = true
 
 function allocate_state(b::AgentsBackend, prob, scheme)
     return throw(ArgumentError("AgentsBackend needs Agents.jl: run `using Agents`"))

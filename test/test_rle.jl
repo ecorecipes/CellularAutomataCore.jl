@@ -1,13 +1,15 @@
 # Run-length-encoded patterns.
 @testset "RLE" begin
     @testset "parsing" begin
-        p, rule = parse_rle("""
-                            #N Glider
-                            #C a comment
-                            x = 3, y = 3, rule = B3/S23
-                            bo\$2bo\$
-                            3o!
-                            """)
+        p, rule = parse_rle(
+            """
+            #N Glider
+            #C a comment
+            x = 3, y = 3, rule = B3/S23
+            bo\$2bo\$
+            3o!
+            """
+        )
         @test p == Int8[0 1 0; 0 0 1; 1 1 1]
         @test rule == "B3/S23"
         # multi-digit runs, blank-row runs, no rule, trailing text after '!'
@@ -32,7 +34,7 @@
         p = zeros(Int8, 4, 4)
         p[3, 2] = 1
         @test parse_rle(rle_string(p))[1] == p
-        @test parse_rle(rle_string(p; rule=Life(:highlife)))[2] == "B36/S23"
+        @test parse_rle(rle_string(p; rule = Life(:highlife)))[2] == "B36/S23"
         long = collect(Int8.(isodd.(1:200))')
         s = rle_string(long)
         @test all(l -> length(l) <= 70, split(s, '\n'))
@@ -43,7 +45,7 @@
         p = Int8[1 0; 0 1]
         mktempdir() do dir
             path = joinpath(dir, "p.rle")
-            write_rle(path, p; rule="B3/S23")
+            write_rle(path, p; rule = "B3/S23")
             @test read_rle(path) == (p, "B3/S23")
             @test read_rle(IOBuffer(read(path, String))) == (p, "B3/S23")
         end

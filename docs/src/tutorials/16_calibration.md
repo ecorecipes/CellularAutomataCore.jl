@@ -314,43 +314,37 @@ local spread than the truth (its median `β` is about 0.05), and a faster
 spread compounds over ten days. A second survey, added to the distance,
 would narrow it.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Beaumont2002" class="csl-entry">
+<div id="ref-Beaumont2002" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Beaumont, Mark A., Wenyang Zhang, and David J. Balding. 2002.
-“Approximate Bayesian Computation in Population Genetics.” *Genetics*
-162 (4): 2025–35. <https://doi.org/10.1093/genetics/162.4.2025>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Cohen1960" class="csl-entry">
-```
-
-Cohen, Jacob. 1960. “A Coefficient of Agreement for Nominal Scales.”
-*Educational and Psychological Measurement* 20 (1): 37–46.
-<https://doi.org/10.1177/001316446002000104>.
+Beaumont, Mark A., Wenyang Zhang, and David J. Balding. 2002. “Approximate Bayesian Computation in Population Genetics.” *Genetics* 162 (4): 2025–35. <https://doi.org/10.1093/genetics/162.4.2025>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Pontius2008" class="csl-entry">
+<div id="ref-Cohen1960" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Pontius, Robert Gilmore, Wideke Boersma,
-Jean-Christophe Castella, et al. 2008. “Comparing the Input,
-Output, and Validation Maps for Several Models of Land Change.” *The
-Annals of Regional Science* 42 (1): 11–37.
-<https://doi.org/10.1007/s00168-007-0138-2>.
+Cohen, Jacob. 1960. “A Coefficient of Agreement for Nominal Scales.” *Educational and Psychological Measurement* 20 (1): 37–46. <https://doi.org/10.1177/001316446002000104>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Pontius2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+```
+
+Pontius, Robert Gilmore, Wideke Boersma, Jean-Christophe Castella, et al. 2008. “Comparing the Input, Output, and Validation Maps for Several Models of Land Change.” *The Annals of Regional Science* 42 (1): 11–37. <https://doi.org/10.1007/s00168-007-0138-2>.
 
 ```@raw html
 </div>

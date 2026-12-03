@@ -208,16 +208,14 @@ plot(plot(sol; c=:binary, colorbar=false),
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-CeccheriniSilberstein2010" class="csl-entry">
+<div id="ref-CeccheriniSilberstein2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Ceccherini-Silberstein, Tullio, and Michel Coornaert. 2010. *Cellular
-Automata and Groups*. Springer Monographs in Mathematics. Springer.
-<https://doi.org/10.1007/978-3-642-14034-1>.
+Ceccherini-Silberstein, Tullio, and Michel Coornaert. 2010. *Cellular Automata and Groups*. Springer Monographs in Mathematics. Springer. <https://doi.org/10.1007/978-3-642-14034-1>.
 
 ```@raw html
 </div>

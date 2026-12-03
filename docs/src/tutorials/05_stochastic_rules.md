@@ -199,18 +199,14 @@ s2 = solve(ens, Synchronous(), EnsembleSerial(); trajectories=4, seed=7, save_ev
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Salmon2011" class="csl-entry">
+<div id="ref-Salmon2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Salmon, John K., Mark A. Moraes, Ron O. Dror, and David E. Shaw. 2011.
-“Parallel Random Numbers: As Easy as 1, 2, 3.” *Proceedings of 2011
-International Conference for High Performance Computing, Networking,
-Storage and Analysis (SC ’11)*, 16:1–12.
-<https://doi.org/10.1145/2063384.2063405>.
+Salmon, John K., Mark A. Moraes, Ron O. Dror, and David E. Shaw. 2011. “Parallel Random Numbers: As Easy as 1, 2, 3.” *Proceedings of 2011 International Conference for High Performance Computing, Networking, Storage and Analysis (SC ’11)*, 16:1–12. <https://doi.org/10.1145/2063384.2063405>.
 
 ```@raw html
 </div>

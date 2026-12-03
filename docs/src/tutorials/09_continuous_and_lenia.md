@@ -177,16 +177,14 @@ plot(outcomes...; layout=(1, 3), size=(800, 280))
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Chan2019" class="csl-entry">
+<div id="ref-Chan2019" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Chan, Bert Wang-Chak. 2019. “Lenia: Biology of Artificial Life.”
-*Complex Systems* 28 (3): 251–86.
-<https://doi.org/10.25088/ComplexSystems.28.3.251>.
+Chan, Bert Wang-Chak. 2019. “Lenia: Biology of Artificial Life.” *Complex Systems* 28 (3): 251–86. <https://doi.org/10.25088/ComplexSystems.28.3.251>.
 
 ```@raw html
 </div>

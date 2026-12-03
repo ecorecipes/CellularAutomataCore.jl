@@ -353,18 +353,17 @@ plot!()
 
 ![](12_event_driven_files/figure-commonmark/cell-18-output-1.svg)
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Slepoy2008" class="csl-entry">
+<div id="ref-Slepoy2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Slepoy, Alexander, Aidan P. Thompson, and Steven J. Plimpton. 2008. “A
-Constant-Time Kinetic Monte Carlo Algorithm for Simulation of Large
-Biochemical Reaction Networks.” *The Journal of Chemical Physics* 128
-(20): 205101. <https://doi.org/10.1063/1.2919546>.
+Slepoy, Alexander, Aidan P. Thompson, and Steven J. Plimpton. 2008. “A Constant-Time Kinetic Monte Carlo Algorithm for Simulation of Large Biochemical Reaction Networks.” *The Journal of Chemical Physics* 128 (20): 205101. <https://doi.org/10.1063/1.2919546>.
 
 ```@raw html
 </div>

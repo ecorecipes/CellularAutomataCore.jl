@@ -152,6 +152,7 @@ function _transition_probability(rule::_DeterministicRule, conv, next, cell, nbr
 end
 
 _probability_type(p::AbstractFloat) = typeof(p)
+_probability_type(p::Real) = float(typeof(p))
 _probability_type(p) = Float64
 
 function _outcome_probability(outs, next, conv)
@@ -159,10 +160,11 @@ function _outcome_probability(outs, next, conv)
         all(o -> o isa Pair, outs)
     ok ||
         throw(ArgumentError("a ProbabilisticRule must return a nonempty tuple or vector of state => probability pairs, got $outs"))
-    total = 0.0
-    q = 0.0
+    p1 = float(last(first(outs)))
+    total = zero(p1)
+    q = zero(p1)
     for o in outs
-        p = Float64(last(o))
+        p = float(last(o))
         p >= 0 ||
             throw(ArgumentError("a ProbabilisticRule returned a negative probability: $outs"))
         total += p
@@ -251,22 +253,23 @@ function _transition_logpdf(prob, u, unext, t, p, alg)
     env = _Env(p, prob.covariates, _likelihood_fields(prob, u), prob.mask, prob.seed)
     offs = _offsets_of(prob.neighbours)
     conv = v -> _convert_cell(u, v)
-    ll = 0.0
+    ll = nothing
     for (id, I) in enumerate(cells(space))
         c = _read(u, I)
         n = _read(unext, I)
         if _masked(env.mask, I)
-            c == n || return -Inf
+            c == n || return ll === nothing ? -Inf : oftype(ll, -Inf)
             continue
         end
         ctx = _context(env, I, t, id)
         nbrs = _neighbour_states(space, u, I, offs)
         P = _transition_probability(prob.rule, conv, n, c, nbrs, ctx)
-        q = Float64(_scheme_probability(alg, P, c == n))
-        q > 0 || return -Inf
-        ll += log(q)
+        q = float(_scheme_probability(alg, P, c == n))
+        q > 0 || return oftype(log(one(q)), -Inf)
+        term = log(q)
+        ll = ll === nothing ? term : ll + term
     end
-    return ll
+    return ll === nothing ? 0.0 : ll
 end
 
 """
@@ -291,8 +294,10 @@ function path_logpdf(
     _check_likelihood(prob, alg)
     isempty(states) && throw(ArgumentError("path_logpdf needs at least one state"))
     foreach(u -> _check_path_state(prob, u, "a state of the path"), states)
-    ll = 0.0
-    for k in 1:(length(states) - 1)
+    length(states) <= 1 && return 0.0
+    ll = _transition_logpdf(prob, states[1], states[2], Int(t0), p, alg)
+    ll == -Inf && return ll
+    for k in 2:(length(states) - 1)
         ll += _transition_logpdf(prob, states[k], states[k + 1], Int(t0) + k - 1, p, alg)
         ll == -Inf && return ll
     end

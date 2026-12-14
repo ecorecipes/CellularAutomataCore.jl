@@ -133,6 +133,9 @@ aphids, and an `update!(world, p, t)` that runs after each sweep of the crop
 with the new time.
 
 ```{julia}
+#| label: fig-ark-aphids-snapshots
+#| fig-cap: "Coupled crop lattice and Ark.jl ECS aphid vectors at days 0, 30, 60, and 90 (pale green healthy, orange latent, dark red symptomatic)."
+#| fig-alt: "Four sequential spatial snapshots showing infection expanding from initial foci into scattered satellite clusters across the field over 90 days."
 backend = ArkBackend(:grid; components=(Aphid,), init! =(w, p) -> arrive!(w, 1500),
                      update! =aphids!)
 sol = solve(prob; backend, saveat=30)
@@ -220,6 +223,9 @@ rogued = solve(prob; backend=managed, saveat=5)
 ```
 
 ```{julia}
+#| label: fig-ark-roguing-curves
+#| fig-cap: "Fraction of infected plants over 90 days comparing untreated fields with scouted and rogued fields, alongside the cumulative fraction of rogued plants (dashed)."
+#| fig-alt: "Three-line time-series plot showing lower active infection in the scouted and rogued run than in the untreated run, accompanied by a rising dashed curve of cumulative rogued plants."
 untreated = solve(prob; backend, saveat=5)
 infected(s) = [count(∈((1, 2)), u) / n^2 for u in s.u]
 removed(s) = [count(==(3), u) / n^2 for u in s.u]
@@ -230,6 +236,9 @@ plot!(rogued.t, removed(rogued); label="rogued", lw=2, ls=:dash)
 ```
 
 ```{julia}
+#| label: fig-ark-roguing-map
+#| fig-cap: "Spatial state of the scouted and rogued field at day 90 (pale green healthy, orange latent, dark red symptomatic, white rogued gaps)."
+#| fig-alt: "Square field snapshot at day 90 showing white patches where symptomatic plants were rogued alongside remaining healthy green and scattered infected orange and red cells."
 plot(rogued; snapshot=length(rogued.t), c=[:palegreen, :orange, :darkred, :white],
      clims=(0, 3), colorbar=false, title="day 90, scouted and rogued", size=(400, 380))
 ```

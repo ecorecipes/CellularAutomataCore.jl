@@ -88,7 +88,19 @@ plot([plot(Torus(101, 101), code.(u); c=[:lightgrey, :red, :steelblue], colorbar
            title="t = $t") for (t, u) in zip(sol.t, sol.u)]...; layout=(1, 4), size=(900, 250))
 ```
 
-![](11_models_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-camodel-sir">
+```
+
+![Four sequential 101 by 101 lattice snapshots showing an expanding red infectious wave front with a steel blue recovered interior spreading across a grey susceptible grid.](11_models_files/figure-commonmark/fig-camodel-sir-output-1.svg)
+
+Figure 1: Declarative ([**camodel?**](#ref-camodel)) spatial SIR
+epidemic on a 101 × 101 torus at steps 0, 50, 100, and 150 (grey
+susceptible, red infectious, steel blue recovered).
+
+```@raw html
+</div>
+```
 
 ``` julia
 try
@@ -169,7 +181,19 @@ plot(plot(sol; layer=:pest, c=:reds, clims=(0, 1), title="pests, t = 200"),
      layout=(1, 2), size=(800, 360))
 ```
 
-![](11_models_files/figure-commonmark/cell-10-output-1.svg)
+```@raw html
+<div id="fig-camodel-hostpest">
+```
+
+![Two side-by-side heatmaps with colorbars at t = 200 showing spatially patterned red pest density on the left corresponding to depleted regions of green host density on the right.](11_models_files/figure-commonmark/fig-camodel-hostpest-output-1.svg)
+
+Figure 2: Two-layer ([**camodel?**](#ref-camodel)) host-pest simulation
+at t = 200 on a 120 × 120 heterogeneous torus: pest density (left, reds)
+and host density (right, greens).
+
+```@raw html
+</div>
+```
 
 ## Without the macro
 
@@ -185,7 +209,18 @@ p = CAProblem(majority, (opinion=rand(Int8[0, 1], 80, 80),), 30; space=Torus(80,
 plot(solve(p; save_everystep=false); c=:binary, colorbar=false, size=(380, 360))
 ```
 
-![](11_models_files/figure-commonmark/cell-11-output-1.svg)
+```@raw html
+<div id="fig-camodel-majority">
+```
+
+![Binary 80 by 80 grid plot showing large smooth black and white opinion domains separated by curved boundaries after 30 steps of majority voting.](11_models_files/figure-commonmark/fig-camodel-majority-output-1.svg)
+
+Figure 3: Two-opinion majority rule built with CAModel after 30 steps on
+an 80 × 80 torus.
+
+```@raw html
+</div>
+```
 
 Models bundle a rule together with its named state variables, parameters
 and defaults, so the same specification can be passed directly to

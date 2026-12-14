@@ -56,6 +56,9 @@ With three states there are $3^3 = 27$ windows and $3^{27} \approx 7.6 \times
 10^{12}$ rules. Most random codes are chaotic:
 
 ```{julia}
+#| label: fig-three-state-wolfram
+#| fig-cap: "Space-time diagrams of four randomly drawn three-state nearest-neighbour Wolfram rules over 120 steps on 200 cells."
+#| fig-alt: "Two-by-two grid of three-colour viridis space-time diagrams from a random initial configuration showing predominantly chaotic patterns across four random three-state rules."
 rng = Xoshiro(7)
 u = Int8.(rand(rng, 0:2, 200))
 codes = [rand(rng, 0:(big(3)^27 - 1)) for _ in 1:4]
@@ -77,6 +80,9 @@ final_state(solve(CAProblem(Wolfram(6; radius=(1, 0)), u, 40))) ==
 ```
 
 ```{julia}
+#| label: fig-asymmetric-wolfram
+#| fig-cap: "Space-time evolution of asymmetric Wolfram Rule 6 with radius (1, 0) from a single seed over 60 steps."
+#| fig-alt: "Binary space-time diagram of an asymmetric radius-(1, 0) rule whose pattern propagates strictly to the right from a single central seed."
 spacetime(Wolfram(6; radius=(1, 0)), single_seed(101), 60; size=(700, 350),
           title="Wolfram(6; radius=(1, 0))")
 ```
@@ -84,6 +90,9 @@ spacetime(Wolfram(6; radius=(1, 0)), single_seed(101), 60; size=(700, 350),
 Radius-2 rules read five cells and have $2^{32}$ codes:
 
 ```{julia}
+#| label: fig-radius2-wolfram
+#| fig-cap: "Space-time evolution of a five-neighbour radius-2 binary Wolfram rule over 120 steps from a random 200-cell configuration."
+#| fig-alt: "Binary space-time diagram over 200 cells and 120 steps showing complex propagating structures produced by a radius-2 Wolfram rule."
 spacetime(Wolfram(1_635_609_034; radius=2), Int8.(rand(Xoshiro(3), 0:1, 200)), 120;
           size=(700, 400), title="a radius-2 rule")
 ```
@@ -97,6 +106,9 @@ code (in base $k$) is the new state for sum $s$. Code 1599 with three states is
 one of Wolfram's examples of long, irregular transients:
 
 ```{julia}
+#| label: fig-totalistic-1599
+#| fig-cap: "Space-time evolution of three-state Totalistic code 1599 over 300 steps from a single seed on 301 cells."
+#| fig-alt: "Three-colour viridis space-time diagram showing a long, irregular, asymmetric wedge expanding downward over 300 steps from a single central seed."
 spacetime(Totalistic(1599; states=3), single_seed(301), 300;
           c=:viridis, size=(700, 500), title="Totalistic(1599; states=3)")
 ```
@@ -121,6 +133,9 @@ sort([string(k) => v for (k, v) in LIFE_PRESETS])
 The same random start gives very different results under different rules:
 
 ```{julia}
+#| label: fig-life-presets
+#| fig-cap: "Six Life-like outer-totalistic presets after 120 steps on a 100 × 100 torus: Conway, Day and Night, Maze, Diamoeba, Two-by-Two, and Seeds."
+#| fig-alt: "Two-by-three grid of 100 by 100 binary snapshots illustrating qualitatively different attractors across six Life-like rules, from sparse gliders and still lifes to labyrinthine corridors and large contiguous blobs."
 soup = Int8.(rand(Xoshiro(11), 0:1, 100, 100))
 presets = [:conway, :day_and_night, :maze, :diamoeba, :two_by_two, :seeds]
 panels = map(presets) do name
@@ -141,6 +156,9 @@ cause a birth. That small change makes room for a replicator, a pattern that
 copies itself:
 
 ```{julia}
+#| label: fig-highlife-replicator
+#| fig-cap: "Self-replication of the HighLife (B36/S23) replicator pattern on a 96 × 96 torus at steps 24, 48, 72, and 96."
+#| fig-alt: "Four sequential binary snapshots showing copies of the small HighLife replicator multiplying along diagonal axes across the grid."
 replicator, _ = parse_rle(raw"""
 x = 5, y = 5, rule = B36/S23
 2b3o$bo2bo$o3bo$o2bo$3o!
@@ -160,6 +178,9 @@ dying cells neither count as live neighbours nor can be reborn. Brian's Brain
 spends one step dying, which produces streams of moving "brains":
 
 ```{julia}
+#| label: fig-brians-brain
+#| fig-cap: "Three-state Brian's Brain (B2/S/C3) snapshots at steps 0, 100, and 200 on a 120 × 120 torus."
+#| fig-alt: "Three sequential inferno-coloured spatial snapshots showing firing and refractory cells organising into streams of moving gliders."
 soup3 = Int8.(rand(Xoshiro(5), 0:2, 120, 120) .* (rand(Xoshiro(6), 120, 120) .< 0.2))
 sol = solve(CAProblem(Generations(:brians_brain), soup3, 200); saveat=100)
 plot([plot(sol; snapshot=i, c=:inferno, colorbar=false) for i in 1:3]...; layout=(1, 3),
@@ -169,6 +190,9 @@ plot([plot(sol; snapshot=i, c=:inferno, colorbar=false) for i in 1:3]...; layout
 Star Wars (`B2/S345/C4`) adds survival and a longer decay:
 
 ```{julia}
+#| label: fig-star-wars
+#| fig-cap: "Four-state Star Wars (B2/S345/C4) Generations automaton after 300 steps on a 120 × 120 torus."
+#| fig-alt: "Inferno-coloured 120 by 120 lattice at t = 300 with colorbar showing dense braided filaments of live and decaying cells across four states."
 sol = solve(CAProblem(Generations(:star_wars), soup3, 300))
 plot(sol; c=:inferno, size=(420, 400))
 ```
@@ -202,6 +226,9 @@ On a 160 × 160 torus the acorn's debris wraps around and interacts, so it
 settles differently, but it still grows for a long time:
 
 ```{julia}
+#| label: fig-acorn
+#| fig-cap: "Evolution of the Acorn methuselah pattern in Conway's Game of Life on a 160 × 160 torus over 1,500 steps: final lattice (left) and live cell count trajectory (right)."
+#| fig-alt: "Two-panel figure: left shows scattered still lifes and oscillators at t = 1500; right shows live cell count rising dramatically from 7 cells to over 1,000 before fluctuating and settling."
 u = place!(zeros(Int8, 160, 160), acorn)
 sol = solve(CAProblem(Life(rule), u, 1500); saveat=10)
 plot(plot(sol; c=:binary, colorbar=false),

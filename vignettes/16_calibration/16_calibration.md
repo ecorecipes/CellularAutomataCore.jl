@@ -68,7 +68,14 @@ plot(plot(prob.space, day20; c=[:palegreen, :darkred], colorbar=false,
           title="survey, day 30"); layout=(1, 2), size=(700, 330))
 ```
 
-![](16_calibration_files/figure-commonmark/cell-4-output-1.svg)
+<div id="fig-calib-surveys">
+
+![Two side-by-side spatial field maps comparing the smaller infected foci surveyed at day 20 on the left with their larger expanded footprint at day 30 on the right.](16_calibration_files/figure-commonmark/fig-calib-surveys-output-1.svg)
+
+Figure 1: Synthetic field surveys of infected plants (dark red) among
+healthy plants (pale green) on day 20 (left) and day 30 (right).
+
+</div>
 
 There is a large focus around the first infected plant and a scatter of
 smaller ones, started by infections from outside.
@@ -87,7 +94,15 @@ plot(plot(prob.space, predicted; c=[:palegreen, :darkred], colorbar=false,
           title="survey, day 30"); layout=(1, 2), size=(700, 330))
 ```
 
-![](16_calibration_files/figure-commonmark/cell-5-output-1.svg)
+<div id="fig-calib-single-forecast">
+
+![Two side-by-side field maps showing similar overall spread extent but different stochastic placement of individual satellite infections between the forecast and survey.](16_calibration_files/figure-commonmark/fig-calib-single-forecast-output-1.svg)
+
+Figure 2: Single stochastic forecast for day 30 initialized from the
+day-20 survey at the true parameters (left) compared with the observed
+day-30 survey (right).
+
+</div>
 
 `confusion_counts` cross-tabulates two `Bool` maps; `cohens_kappa`
 measures the agreement of two categorical maps beyond what their
@@ -142,7 +157,14 @@ heatmap(r; c=:viridis, aspect_ratio=:equal, yflip=true, framestyle=:box,
         size=(420, 380))
 ```
 
-![](16_calibration_files/figure-commonmark/cell-8-output-1.svg)
+<div id="fig-calib-risk-map">
+
+![Viridis heatmap with colorbar showing probability near 1.0 around existing day-20 foci and decaying halos of intermediate infection risk across neighbouring healthy plants.](16_calibration_files/figure-commonmark/fig-calib-risk-map-output-1.svg)
+
+Figure 3: Spatial risk map of infection probability by day 30 estimated
+across 200 ensemble trajectories starting from the day-20 survey.
+
+</div>
 
 Three models can be compared this way: the true one, one with local
 spread only, and one where every infection comes from outside the field.
@@ -212,7 +234,15 @@ shows the accepted values of each parameter against the prior:
 plot(by_count; size=(700, 320), bins=30, bottom_margin=4Plots.mm)
 ```
 
-![](16_calibration_files/figure-commonmark/cell-13-output-1.svg)
+<div id="fig-calib-abc-marginals">
+
+![Two side-by-side histograms displaying the accepted marginal distributions of transmission rate β and log10 dispersal rate λ from ABC rejection sampling.](16_calibration_files/figure-commonmark/fig-calib-abc-marginals-output-1.svg)
+
+Figure 4: Marginal posterior histograms of accepted ABC parameter
+samples calibrated to total infected plant count alone, overlaid against
+the prior.
+
+</div>
 
 The number of infected plants does not pin either parameter down,
 because the two can trade off: a fast local spread from one focus, or a
@@ -241,7 +271,15 @@ scatter!(scatterpoints(by_both)...; label="infected plants and foci", ms=3, msw=
 scatter!([truth.β], [truth.log10λ]; label="truth", m=:star5, ms=10, c=:black)
 ```
 
-![](16_calibration_files/figure-commonmark/cell-15-output-1.svg)
+<div id="fig-calib-abc-joint">
+
+![Scatter plot of β against log10 λ showing a broad banana-shaped ridge when matching counts alone, tightened around the black star truth when adding the number of foci summary.](16_calibration_files/figure-commonmark/fig-calib-abc-joint-output-1.svg)
+
+Figure 5: Joint posterior scatter of β versus log10 λ comparing ABC
+calibration on infected plant counts alone versus both infected counts
+and number of foci, with true parameters marked by a black star.
+
+</div>
 
 ``` julia
 summary(res, f) = round.(quantile([f(s) for s in res.samples], [0.05, 0.5, 0.95]);
@@ -304,7 +342,15 @@ histogram(new_infections; bins=20, label="forecast",
 vline!([count(infected30 .& healthy)]; lw=3, c=:black, label="survey")
 ```
 
-![](16_calibration_files/figure-commonmark/cell-19-output-1.svg)
+<div id="fig-calib-posterior-predictive">
+
+![Histogram of predicted new infections across posterior draws with a solid black vertical line marking the observed survey count well within the predictive distribution.](16_calibration_files/figure-commonmark/fig-calib-posterior-predictive-output-1.svg)
+
+Figure 6: Posterior predictive histogram of new infections between days
+20 and 30 compared against the observed survey count (vertical black
+line).
+
+</div>
 
 Fitted to the first survey only, the model ranks the plants at risk as
 well as the true parameters did (an AUC of 0.945 against 0.942), and the

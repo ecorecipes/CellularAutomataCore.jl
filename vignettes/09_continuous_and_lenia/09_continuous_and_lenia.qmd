@@ -32,6 +32,9 @@ Each cell moves towards the mean of its four neighbours, the explicit
 finite-difference scheme for the heat equation:
 
 ```{julia}
+#| label: fig-heat-diffusion
+#| fig-cap: "Two-dimensional finite-difference heat diffusion from a point source on a 101 × 101 torus at steps 100, 200, 300, and 400."
+#| fig-alt: "Four sequential inferno-coloured heatmaps showing a central hot spot spreading smoothly outward into a wider, dimmer Gaussian bell over 400 steps."
 diffusion = LocalRule(VonNeumann(1)) do u, nbrs, ctx
     u + ctx.p.D * (sum(nbrs) - 4u)
 end
@@ -69,6 +72,9 @@ neighbourhood_offsets(Moore(1), Torus(3, 3))
 ```
 
 ```{julia}
+#| label: fig-gray-scott
+#| fig-cap: "Gray–Scott reaction-diffusion patterns (layer v) after 6,000 steps on a 128 × 128 torus: Turing spots (left, F = 0.0367, k = 0.0649) and labyrinthine stripes (right, F = 0.06, k = 0.062)."
+#| fig-alt: "Two side-by-side viridis heatmaps at t = 6000 showing regularly spaced yellow-green spots on the left and winding interconnected stripes on the right."
 const DIAGONAL = (1, 3, 6, 8)
 const EDGE = (2, 4, 5, 7)
 laplacian(c, nbrs, layer) =
@@ -110,6 +116,9 @@ to $\mu$.
 kernel) is much faster than summing directly.
 
 ```{julia}
+#| label: fig-lenia-kernel
+#| fig-cap: "Two-dimensional ring-shaped Lenia dispersal kernel with radius R = 13 on a 27 × 27 grid."
+#| fig-alt: "Viridis heatmap with colorbar showing a bright concentric annulus peaking near half the kernel radius and tapering to zero at the centre and outer edge."
 heatmap(begin
             offsets, weights = kernel_weights(LeniaKernel(13), Torus(27, 27))
             m = zeros(27, 27)
@@ -125,6 +134,9 @@ heatmap(begin
 torus it travels steadily without losing shape.
 
 ```{julia}
+#| label: fig-lenia-orbium
+#| fig-cap: "Lenia glider Orbium unicaudatus translating stably across a 96 × 96 torus at steps 0, 150, 300, 450, and 600."
+#| fig-alt: "Five sequential inferno heatmaps showing the crescent-shaped Orbium glider moving diagonally across the periodic lattice without losing its form."
 u = zeros(96, 96)
 place!(u, ORBIUM, (38, 38))
 sol = solve(CAProblem(Lenia(; method=:fft), u, 600); saveat=150)
@@ -141,6 +153,9 @@ Small changes to the parameters destroy it. With $\mu$ slightly too low the
 creature fades away; slightly too high and it grows into a blob:
 
 ```{julia}
+#| label: fig-lenia-sensitivity
+#| fig-cap: "Sensitivity of Orbium unicaudatus after 300 steps to the Lenia growth-centre parameter μ: fading at μ = 0.13, persisting at μ = 0.15, and expanding into an irregular blob at μ = 0.17."
+#| fig-alt: "Three side-by-side inferno heatmaps at t = 300: empty black at μ = 0.13, intact crescent glider at μ = 0.15, and a large spreading amorphous mass at μ = 0.17."
 outcomes = map((0.13, 0.15, 0.17)) do μ
     s = solve(CAProblem(Lenia(; μ, method=:fft), u, 300); save_everystep=false)
     plot(s; c=:inferno, clims=(0, 1), colorbar=false, title="μ = $μ")

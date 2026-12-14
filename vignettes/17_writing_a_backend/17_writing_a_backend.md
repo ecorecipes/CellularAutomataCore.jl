@@ -289,7 +289,7 @@ timings = map((200, 1000)) do n
 end
 ```
 
-    ((field = "200 × 200", infected = 5583, array = 0.68, frontier = 0.56, sparse = 0.94), (field = "1000 × 1000", infected = 5008, array = 5.69, frontier = 0.46, sparse = 0.85))
+    ((field = "200 × 200", infected = 5583, array = 0.16, frontier = 0.32, sparse = 0.18), (field = "1000 × 1000", infected = 5008, array = 1.31, frontier = 0.29, sparse = 0.2))
 
 On both fields the epidemic reaches about the same few thousand plants,
 so the cost of the frontier and sparse backends hardly changes between
@@ -346,7 +346,15 @@ end
 current()
 ```
 
-![](17_writing_a_backend_files/figure-commonmark/cell-13-output-1.svg)
+<div id="fig-backend-timing">
+
+![Log-scale line plot of milliseconds per step versus step showing ArrayBackend staying roughly constant while FrontierBackend and SparseBackend start orders of magnitude faster and grow with the active epidemic front.](17_writing_a_backend_files/figure-commonmark/fig-backend-timing-output-1.svg)
+
+Figure 1: Per-step runtime (ms, log scale) over 100 steps of a spatial
+SIR epidemic on a 1,000 × 1,000 grid comparing ArrayBackend,
+FrontierBackend, and SparseBackend.
+
+</div>
 
 `ArrayBackend` costs the same at every step, whatever the epidemic does.
 The frontier backend starts almost free, with a single infected plant,

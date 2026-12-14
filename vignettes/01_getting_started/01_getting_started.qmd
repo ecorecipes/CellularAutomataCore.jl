@@ -63,6 +63,9 @@ Plotting a one-dimensional solution draws a space-time diagram: one row per
 time step, time running downwards.
 
 ```{julia}
+#| label: fig-rule30
+#| fig-cap: "Space-time diagram of elementary cellular automaton Rule 30 over 100 steps from a single seed cell."
+#| fig-alt: "Binary space-time diagram of Rule 30 with time increasing downward, showing a chaotic triangular wedge expanding from a single central live cell."
 plot(sol; c=:binary, colorbar=false, size=(700, 380), title="Rule 30")
 ```
 
@@ -78,6 +81,9 @@ Rule 90 makes each cell the exclusive-or of its two neighbours. From a single
 seed it draws Pascal's triangle modulo 2, the Sierpiński gasket:
 
 ```{julia}
+#| label: fig-rule90
+#| fig-cap: "Space-time diagram of Rule 90 over 63 steps on 129 cells from a single seed, forming the Sierpiński gasket."
+#| fig-alt: "Binary space-time diagram of Rule 90 with time downward, producing a nested fractal Sierpiński triangle of black live cells on a white background."
 plot(solve(CAProblem(Wolfram(90), single_seed(129), 63));
      c=:binary, colorbar=false, size=(700, 380), title="Rule 90")
 ```
@@ -87,6 +93,9 @@ random initial states: uniform, periodic, chaotic and complex. Here is one
 rule from each, on a ring of 150 cells started from the same random state:
 
 ```{julia}
+#| label: fig-wolfram-classes
+#| fig-cap: "Representative elementary cellular automata from Wolfram's four classes on a 150-cell ring over 100 steps: Rule 250 (uniform), Rule 108 (periodic), Rule 30 (chaotic), and Rule 110 (complex)."
+#| fig-alt: "Two-by-two grid of binary space-time diagrams from the same random start: Rule 250 settles to uniform chequerboard stripes, Rule 108 forms vertical periodic bands, Rule 30 produces chaotic triangles, and Rule 110 exhibits interacting localised gliders."
 u = Int8.(rand(Xoshiro(1), 0:1, 150))
 panels = map([250, 108, 30, 110]) do code
     plot(solve(CAProblem(Wolfram(code), u, 100));
@@ -135,6 +144,9 @@ glider
 a torus, so the glider re-enters on the far side when it leaves the board.
 
 ```{julia}
+#| label: fig-glider
+#| fig-cap: "Six snapshots of a Conway's Game of Life glider traversing a 20 × 20 torus every 8 steps from t = 0 to t = 40."
+#| fig-alt: "Two-by-three grid of binary 20 by 20 snapshots showing a five-cell glider translating diagonally across the lattice and wrapping around the periodic boundary."
 u0 = place!(zeros(Int8, 20, 20), glider, (2, 2))
 sol = solve(CAProblem(Life(), u0, 40); saveat=8)
 plot([plot(sol; snapshot=i, c=:binary, colorbar=false) for i in 1:6]...;
@@ -151,6 +163,9 @@ From a random initial state Life settles into a mixture of still lifes,
 oscillators and gliders:
 
 ```{julia}
+#| label: fig-life-soup
+#| fig-cap: "Conway's Game of Life on a 120 × 120 torus after 300 steps from a random soup (left) and the live-cell count over time (right)."
+#| fig-alt: "Two-panel figure: left shows sparse still lifes and oscillators on a 120 by 120 binary grid at t = 300; right shows live cell count dropping sharply from around 7,000 toward a lower plateau over 300 steps."
 soup = Int8.(rand(Xoshiro(42), 0:1, 120, 120))
 sol = solve(CAProblem(Life(), soup, 300); saveat=10)
 alive = [count(==(1), u) for u in sol.u]

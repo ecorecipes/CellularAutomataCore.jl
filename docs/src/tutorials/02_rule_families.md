@@ -77,7 +77,18 @@ plot([spacetime(Wolfram(c; states=3), u, 120; c=:viridis, title="") for c in cod
      layout=(2, 2), size=(800, 600))
 ```
 
-![](02_rule_families_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-three-state-wolfram">
+```
+
+![Two-by-two grid of three-colour viridis space-time diagrams from a random initial configuration showing predominantly chaotic patterns across four random three-state rules.](02_rule_families_files/figure-commonmark/fig-three-state-wolfram-output-1.svg)
+
+Figure 1: Space-time diagrams of four randomly drawn three-state
+nearest-neighbour Wolfram rules over 120 steps on 200 cells.
+
+```@raw html
+</div>
+```
 
 ### Wider and one-sided windows
 
@@ -99,7 +110,18 @@ spacetime(Wolfram(6; radius=(1, 0)), single_seed(101), 60; size=(700, 350),
           title="Wolfram(6; radius=(1, 0))")
 ```
 
-![](02_rule_families_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-asymmetric-wolfram">
+```
+
+![Binary space-time diagram of an asymmetric radius-(1, 0) rule whose pattern propagates strictly to the right from a single central seed.](02_rule_families_files/figure-commonmark/fig-asymmetric-wolfram-output-1.svg)
+
+Figure 2: Space-time evolution of asymmetric Wolfram Rule 6 with radius
+(1, 0) from a single seed over 60 steps.
+
+```@raw html
+</div>
+```
 
 Radius-2 rules read five cells and have $2^{32}$ codes:
 
@@ -108,7 +130,18 @@ spacetime(Wolfram(1_635_609_034; radius=2), Int8.(rand(Xoshiro(3), 0:1, 200)), 1
           size=(700, 400), title="a radius-2 rule")
 ```
 
-![](02_rule_families_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-radius2-wolfram">
+```
+
+![Binary space-time diagram over 200 cells and 120 steps showing complex propagating structures produced by a radius-2 Wolfram rule.](02_rule_families_files/figure-commonmark/fig-radius2-wolfram-output-1.svg)
+
+Figure 3: Space-time evolution of a five-neighbour radius-2 binary
+Wolfram rule over 120 steps from a random 200-cell configuration.
+
+```@raw html
+</div>
+```
 
 ## Totalistic rules
 
@@ -124,7 +157,18 @@ spacetime(Totalistic(1599; states=3), single_seed(301), 300;
           c=:viridis, size=(700, 500), title="Totalistic(1599; states=3)")
 ```
 
-![](02_rule_families_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-totalistic-1599">
+```
+
+![Three-colour viridis space-time diagram showing a long, irregular, asymmetric wedge expanding downward over 300 steps from a single central seed.](02_rule_families_files/figure-commonmark/fig-totalistic-1599-output-1.svg)
+
+Figure 4: Space-time evolution of three-state Totalistic code 1599 over
+300 steps from a single seed on 301 cells.
+
+```@raw html
+</div>
+```
 
 ## Life-like rules
 
@@ -172,7 +216,19 @@ end
 plot(panels...; layout=(2, 3), size=(900, 620))
 ```
 
-![](02_rule_families_files/figure-commonmark/cell-11-output-1.svg)
+```@raw html
+<div id="fig-life-presets">
+```
+
+![Two-by-three grid of 100 by 100 binary snapshots illustrating qualitatively different attractors across six Life-like rules, from sparse gliders and still lifes to labyrinthine corridors and large contiguous blobs.](02_rule_families_files/figure-commonmark/fig-life-presets-output-1.svg)
+
+Figure 5: Six Life-like outer-totalistic presets after 120 steps on a
+100 × 100 torus: Conway, Day and Night, Maze, Diamoeba, Two-by-Two, and
+Seeds.
+
+```@raw html
+</div>
+```
 
 (Seeds grows explosively from almost any pattern, so it was started from
 a small 6 × 6 seed rather than the whole soup.)
@@ -194,7 +250,18 @@ plot([plot(sol; snapshot=i, c=:binary, colorbar=false) for i in 2:5]...;
      layout=(1, 4), size=(900, 260))
 ```
 
-![](02_rule_families_files/figure-commonmark/cell-12-output-1.svg)
+```@raw html
+<div id="fig-highlife-replicator">
+```
+
+![Four sequential binary snapshots showing copies of the small HighLife replicator multiplying along diagonal axes across the grid.](02_rule_families_files/figure-commonmark/fig-highlife-replicator-output-1.svg)
+
+Figure 6: Self-replication of the HighLife (B36/S23) replicator pattern
+on a 96 × 96 torus at steps 24, 48, 72, and 96.
+
+```@raw html
+</div>
+```
 
 ## Generations rules
 
@@ -212,7 +279,18 @@ plot([plot(sol; snapshot=i, c=:inferno, colorbar=false) for i in 1:3]...; layout
      size=(900, 300))
 ```
 
-![](02_rule_families_files/figure-commonmark/cell-13-output-1.svg)
+```@raw html
+<div id="fig-brians-brain">
+```
+
+![Three sequential inferno-coloured spatial snapshots showing firing and refractory cells organising into streams of moving gliders.](02_rule_families_files/figure-commonmark/fig-brians-brain-output-1.svg)
+
+Figure 7: Three-state Brian’s Brain (B2/S/C3) snapshots at steps 0, 100,
+and 200 on a 120 × 120 torus.
+
+```@raw html
+</div>
+```
 
 Star Wars (`B2/S345/C4`) adds survival and a longer decay:
 
@@ -221,7 +299,18 @@ sol = solve(CAProblem(Generations(:star_wars), soup3, 300))
 plot(sol; c=:inferno, size=(420, 400))
 ```
 
-![](02_rule_families_files/figure-commonmark/cell-14-output-1.svg)
+```@raw html
+<div id="fig-star-wars">
+```
+
+![Inferno-coloured 120 by 120 lattice at t = 300 with colorbar showing dense braided filaments of live and decaying cells across four states.](02_rule_families_files/figure-commonmark/fig-star-wars-output-1.svg)
+
+Figure 8: Four-state Star Wars (B2/S345/C4) Generations automaton after
+300 steps on a 120 × 120 torus.
+
+```@raw html
+</div>
+```
 
 With `C = 2` a Generations rule is the Life rule with the same B/S:
 
@@ -264,7 +353,19 @@ plot(plot(sol; c=:binary, colorbar=false),
      layout=(1, 2), size=(850, 380))
 ```
 
-![](02_rule_families_files/figure-commonmark/cell-17-output-1.svg)
+```@raw html
+<div id="fig-acorn">
+```
+
+![Two-panel figure: left shows scattered still lifes and oscillators at t = 1500; right shows live cell count rising dramatically from 7 cells to over 1,000 before fluctuating and settling.](02_rule_families_files/figure-commonmark/fig-acorn-output-1.svg)
+
+Figure 9: Evolution of the Acorn methuselah pattern in Conway’s Game of
+Life on a 160 × 160 torus over 1,500 steps: final lattice (left) and
+live cell count trajectory (right).
+
+```@raw html
+</div>
+```
 
 `rle_string` and `write_rle` go the other way. Patterns with more than
 two states use `.` for 0 and `A`, `B`, … for 1, 2, …:

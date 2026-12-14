@@ -71,7 +71,19 @@ end
 plot(panels...; layout=(1, 3), size=(900, 330))
 ```
 
-![](05_stochastic_rules_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-domany-kinzel">
+```
+
+![Three side-by-side binary space-time diagrams: at p = 0.62 activity dies out quickly, at p = 0.7055 sparse fractal clusters barely persist, and at p = 0.78 a dense cone expands across the lattice.](05_stochastic_rules_files/figure-commonmark/fig-domany-kinzel-output-1.svg)
+
+Figure 1: Directed site percolation (Domany–Kinzel) space-time diagrams
+from a single seed at subcritical (p = 0.62), near-critical (p =
+0.7055), and supercritical (p = 0.78) probabilities.
+
+```@raw html
+</div>
+```
 
 The survival probability, the fraction of runs still active after `T`
 steps, shows the transition. An `EnsembleProblem` built on a `CAProblem`
@@ -93,7 +105,19 @@ plot(ps, survival.(ps); marker=:circle, xlabel="p", ylabel="P(still active at t 
 vline!([0.7055]; linestyle=:dash, color=:grey)
 ```
 
-![](05_stochastic_rules_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-domany-kinzel-survival">
+```
+
+![Line plot with circular markers showing survival probability rising sharply from near zero below p = 0.7055 (marked by a vertical dashed grey line) to above 0.8 at p = 0.82.](05_stochastic_rules_files/figure-commonmark/fig-domany-kinzel-survival-output-1.svg)
+
+Figure 2: Ensemble survival probability at t = 150 (200 replicates per
+point) across p from 0.60 to 0.82, with a dashed vertical line at the
+critical threshold p_c = 0.7055.
+
+```@raw html
+</div>
+```
 
 ## A lattice SIR epidemic
 
@@ -122,7 +146,19 @@ plot([plot(Torus(101, 101), code.(sol.u[i]); c=[:lightgrey, :red, :steelblue],
      layout=(1, 4), size=(900, 250))
 ```
 
-![](05_stochastic_rules_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-stochastic-sir-snapshots">
+```
+
+![Four sequential 101 by 101 lattice snapshots showing an expanding red ring of infectious cells leaving a steel blue interior of recovered cells in a light grey susceptible field.](05_stochastic_rules_files/figure-commonmark/fig-stochastic-sir-snapshots-output-1.svg)
+
+Figure 3: Stochastic spatial SIR epidemic on a 101 × 101 torus at steps
+25, 50, 75, and 100 (grey susceptible, red infectious, steel blue
+recovered).
+
+```@raw html
+</div>
+```
 
 `SavingCallback` records a summary at every step without keeping whole
 states; here, the number of infectious cells:
@@ -135,7 +171,18 @@ plot(prevalence.t, prevalence.saveval; xlabel="t", ylabel="infectious cells", le
      size=(600, 300))
 ```
 
-![](05_stochastic_rules_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-stochastic-sir-prevalence">
+```
+
+![Single-peaked epidemic curve plotting infectious cell count against time, rising to a peak before declining back toward zero as the wave exhausts the torus.](05_stochastic_rules_files/figure-commonmark/fig-stochastic-sir-prevalence-output-1.svg)
+
+Figure 4: Number of infectious cells over 200 steps recorded via
+SavingCallback for the spatial SIR epidemic.
+
+```@raw html
+</div>
+```
 
 ### Final size against transmissibility
 
@@ -157,7 +204,19 @@ scatter(repeat(βs; inner=60), reduce(vcat, sizes); alpha=0.25, markersize=3, la
 plot!(βs, mean.(sizes); lw=2, label="mean")
 ```
 
-![](05_stochastic_rules_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-sir-final-size">
+```
+
+![Scatter plot of individual replicate final sizes overlaid with a solid mean curve showing a sharp epidemic threshold near β = 0.25 above which bimodal extinctions and large outbreaks emerge.](05_stochastic_rules_files/figure-commonmark/fig-sir-final-size-output-1.svg)
+
+Figure 5: Final epidemic size (fraction recovered) across 60 stochastic
+replicates per transmission probability β from 0.05 to 0.60, with
+ensemble mean curve.
+
+```@raw html
+</div>
+```
 
 Below $\beta \approx 0.15$ every outbreak stays tiny. From $\beta = 0.2$
 most runs infect most of the lattice, but some always die out after one

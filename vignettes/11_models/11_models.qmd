@@ -73,6 +73,9 @@ prob.p
 ```
 
 ```{julia}
+#| label: fig-camodel-sir
+#| fig-cap: "Declarative @camodel spatial SIR epidemic on a 101 × 101 torus at steps 0, 50, 100, and 150 (grey susceptible, red infectious, steel blue recovered)."
+#| fig-alt: "Four sequential 101 by 101 lattice snapshots showing an expanding red infectious wave front with a steel blue recovered interior spreading across a grey susceptible grid."
 code(s) = s == :S ? 0 : s == :I ? 1 : 2
 sol = solve(prob; saveat=50)
 plot([plot(Torus(101, 101), code.(u); c=[:lightgrey, :red, :steelblue], colorbar=false,
@@ -121,6 +124,9 @@ end
 ```
 
 ```{julia}
+#| label: fig-camodel-hostpest
+#| fig-cap: "Two-layer @camodel host-pest simulation at t = 200 on a 120 × 120 heterogeneous torus: pest density (left, reds) and host density (right, greens)."
+#| fig-alt: "Two side-by-side heatmaps with colorbars at t = 200 showing spatially patterned red pest density on the left corresponding to depleted regions of green host density on the right."
 n = 120
 suitability = [0.5 + 0.5 * sin(i / 15) * cos(j / 20) for i in 1:n, j in 1:n]
 start = (pest=I -> I == CartesianIndex(60, 60) ? 0.5 : 0.0,)
@@ -138,6 +144,9 @@ plot(plot(sol; layer=:pest, c=:reds, clims=(0, 1), title="pests, t = 200"),
 and the declarations as keywords:
 
 ```{julia}
+#| label: fig-camodel-majority
+#| fig-cap: "Two-opinion majority rule built with CAModel after 30 steps on an 80 × 80 torus."
+#| fig-alt: "Binary 80 by 80 grid plot showing large smooth black and white opinion domains separated by curved boundaries after 30 steps of majority voting."
 majority = CAModel(LocalRule(VonNeumann(1)) do cell, nbrs, ctx
                        cell + sum(nbrs) >= 3 ? one(cell) : zero(cell)
                    end;

@@ -41,6 +41,9 @@ Gaussian kernel field (one step of a rule that returns the field), and a lake
 in which nothing grows.
 
 ```{julia}
+#| label: fig-suitability-lake
+#| fig-cap: "Static spatial covariates on a 120 × 120 grid: Gaussian-smoothed habitat suitability with zero over the lake (left) and the circular lake mask (right)."
+#| fig-alt: "Two side-by-side 120 by 120 heatmaps: left green heatmap with colorbar shows patchy habitat suitability with a white circular hole; right blue heatmap highlights that circular lake mask."
 n = 120
 noise = rand(Xoshiro(7), n, n)
 smooth = LocalRule((c, nbrs, ctx) -> field(ctx, :s))
@@ -61,6 +64,9 @@ A covariate with one more axis than the space is read at slice
 breeding season:
 
 ```{julia}
+#| label: fig-seasonal-temperature
+#| fig-cap: "Annual sinusoidal relative temperature forcing over a 52-week seasonal cycle peaking at week 26."
+#| fig-alt: "Line plot of relative temperature from week 1 to 52 tracing a smooth cosine wave rising from 0 at week 1 to 1.0 at week 26 and returning to 0 at week 52."
 year = 52
 temperature = [0.5 + 0.5 * cos(2π * (w - 26) / year) for w in 1:year]
 season = reshape(temperature, 1, 1, year) .* ones(n, n, year)
@@ -75,6 +81,9 @@ rate set by suitability and temperature, disperse by a kernel field, and
 suffer constant mortality. The lake is masked, so it never changes.
 
 ```{julia}
+#| label: fig-pest-spread-snapshots
+#| fig-cap: "Pest density across four annual snapshots in the heterogeneous seasonal landscape with the lake masked out."
+#| fig-alt: "Four sequential red-shaded spatial snapshots showing pest density spreading from the upper right across high-suitability patches while avoiding the masked circular lake."
 pest = LocalRule() do cell, nbrs, ctx
     (; r, m, d) = ctx.p
     growth = r * covariate(ctx, :suitability) * covariate(ctx, :season)
@@ -104,6 +113,9 @@ after every step and stores the result, here the mean density and the area
 infested:
 
 ```{julia}
+#| label: fig-pest-summary-curves
+#| fig-cap: "Mean pest density and fraction of unmasked cells infested (> 0.1) over four years recorded via SavingCallback."
+#| fig-alt: "Two-line time-series plot over 208 weeks showing both mean pest density and infested fraction oscillating seasonally with an upward multi-year envelope."
 summary = SavedValues(Int, NTuple{2,Float64})
 cb = SavingCallback((u, t, integ) -> (mean(u[.!lake]), mean(u[.!lake] .> 0.1)), summary)
 solve(prob; callback=cb, save_everystep=false)
@@ -120,6 +132,9 @@ plot(summary.t, [first.(summary.saveval) last.(summary.saveval)];
 fields is sprayed every 26 steps, killing 90% of the pests in it:
 
 ```{julia}
+#| label: fig-periodic-spray
+#| fig-cap: "Mean pest density over four years comparing no spraying with periodic spraying of one quadrant every 26 weeks."
+#| fig-alt: "Two-curve time-series plot showing periodic spraying producing sawtooth drops every 26 weeks and lowering overall mean density relative to the unsprayed baseline."
 sprayed = falses(n, n)
 sprayed[1:60, 60:n] .= true
 spray = PeriodicCallback(26) do integ
@@ -144,6 +159,9 @@ step on. Here a biological control agent released at `t = 60` doubles pest
 mortality:
 
 ```{julia}
+#| label: fig-biocontrol-release
+#| fig-cap: "Mean pest density comparing no release with a biological control release at t = 60 (vertical dashed line) that doubles pest mortality."
+#| fig-alt: "Two-curve time-series plot diverging after the vertical dashed line at t = 60, where doubled mortality strongly suppresses subsequent seasonal peaks."
 release = PresetTimeCallback([60], integ -> (integ.p = merge(integ.p, (m=0.3,))))
 after_release = SavedValues(Int, Float64)
 solve(prob; callback=CallbackSet(release,
@@ -186,6 +204,9 @@ sol_cull.retcode, sol_cull.t[end]
 for no pattern). Over the uncontrolled run:
 
 ```{julia}
+#| label: fig-spatial-diagnostics
+#| fig-cap: "Spatial pattern diagnostics over the four-year uncontrolled run: number of disconnected infested patches (top) and Moran's I spatial autocorrelation (bottom)."
+#| fig-alt: "Two vertically stacked time-series plots over 208 weeks showing seasonal fluctuations in the number of infested patches above and consistently high Moran's I autocorrelation below."
 sol = solve(prob; saveat=13)
 infested(u) = u .> 0.1
 clusters = [isempty(cluster_sizes(infested(u))) ? 0 : length(cluster_sizes(infested(u)))

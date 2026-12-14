@@ -58,7 +58,15 @@ plot(heatmap(suitability; c=:greens, yflip=true, aspect_ratio=:equal, title="sui
      layout=(1, 2), size=(800, 360))
 ```
 
-![](08_covariates_and_interventions_files/figure-commonmark/cell-3-output-1.svg)
+<div id="fig-suitability-lake">
+
+![Two side-by-side 120 by 120 heatmaps: left green heatmap with colorbar shows patchy habitat suitability with a white circular hole; right blue heatmap highlights that circular lake mask.](08_covariates_and_interventions_files/figure-commonmark/fig-suitability-lake-output-1.svg)
+
+Figure 1: Static spatial covariates on a 120 × 120 grid:
+Gaussian-smoothed habitat suitability with zero over the lake (left) and
+the circular lake mask (right).
+
+</div>
 
 ## Seasons as a time-varying covariate
 
@@ -74,7 +82,14 @@ plot(1:year, temperature; xlabel="week", ylabel="relative temperature", legend=f
      size=(550, 250))
 ```
 
-![](08_covariates_and_interventions_files/figure-commonmark/cell-4-output-1.svg)
+<div id="fig-seasonal-temperature">
+
+![Line plot of relative temperature from week 1 to 52 tracing a smooth cosine wave rising from 0 at week 1 to 1.0 at week 26 and returning to 0 at week 52.](08_covariates_and_interventions_files/figure-commonmark/fig-seasonal-temperature-output-1.svg)
+
+Figure 2: Annual sinusoidal relative temperature forcing over a 52-week
+seasonal cycle peaking at week 26.
+
+</div>
 
 ## The model
 
@@ -102,7 +117,14 @@ plot([plot(sol; snapshot=i, c=:reds, clims=(0, 1), colorbar=false) for i in 2:2:
      layout=(1, 4), size=(900, 250))
 ```
 
-![](08_covariates_and_interventions_files/figure-commonmark/cell-5-output-1.svg)
+<div id="fig-pest-spread-snapshots">
+
+![Four sequential red-shaded spatial snapshots showing pest density spreading from the upper right across high-suitability patches while avoiding the masked circular lake.](08_covariates_and_interventions_files/figure-commonmark/fig-pest-spread-snapshots-output-1.svg)
+
+Figure 3: Pest density across four annual snapshots in the heterogeneous
+seasonal landscape with the lake masked out.
+
+</div>
 
 The pests spread from their starting patch in the north-east into the
 most suitable parts of the landscape, their density rising each warm
@@ -123,7 +145,14 @@ plot(summary.t, [first.(summary.saveval) last.(summary.saveval)];
      label=["mean density" "fraction infested (> 0.1)"], xlabel="t", size=(650, 320))
 ```
 
-![](08_covariates_and_interventions_files/figure-commonmark/cell-6-output-1.svg)
+<div id="fig-pest-summary-curves">
+
+![Two-line time-series plot over 208 weeks showing both mean pest density and infested fraction oscillating seasonally with an upward multi-year envelope.](08_covariates_and_interventions_files/figure-commonmark/fig-pest-summary-curves-output-1.svg)
+
+Figure 4: Mean pest density and fraction of unmasked cells infested (\>
+0.1) over four years recorded via SavingCallback.
+
+</div>
 
 ## Interventions
 
@@ -151,7 +180,14 @@ plot(without.t, without.saveval; label="no spraying", xlabel="t", ylabel="mean d
 plot!(with_spray.t, with_spray.saveval; label="spraying every 26 steps")
 ```
 
-![](08_covariates_and_interventions_files/figure-commonmark/cell-7-output-1.svg)
+<div id="fig-periodic-spray">
+
+![Two-curve time-series plot showing periodic spraying producing sawtooth drops every 26 weeks and lowering overall mean density relative to the unsprayed baseline.](08_covariates_and_interventions_files/figure-commonmark/fig-periodic-spray-output-1.svg)
+
+Figure 5: Mean pest density over four years comparing no spraying with
+periodic spraying of one quadrant every 26 weeks.
+
+</div>
 
 ### Changing parameters
 
@@ -172,7 +208,15 @@ plot!(after_release.t, after_release.saveval; label="release at t = 60")
 vline!([60]; color=:grey, linestyle=:dash, label="")
 ```
 
-![](08_covariates_and_interventions_files/figure-commonmark/cell-8-output-1.svg)
+<div id="fig-biocontrol-release">
+
+![Two-curve time-series plot diverging after the vertical dashed line at t = 60, where doubled mortality strongly suppresses subsequent seasonal peaks.](08_covariates_and_interventions_files/figure-commonmark/fig-biocontrol-release-output-1.svg)
+
+Figure 6: Mean pest density comparing no release with a biological
+control release at t = 60 (vertical dashed line) that doubles pest
+mortality.
+
+</div>
 
 ### Responding to detection
 
@@ -217,4 +261,12 @@ plot(plot(sol.t, clusters; ylabel="infested patches", legend=false),
      layout=(2, 1), size=(650, 450))
 ```
 
-![](08_covariates_and_interventions_files/figure-commonmark/cell-10-output-1.svg)
+<div id="fig-spatial-diagnostics">
+
+![Two vertically stacked time-series plots over 208 weeks showing seasonal fluctuations in the number of infested patches above and consistently high Moran's I autocorrelation below.](08_covariates_and_interventions_files/figure-commonmark/fig-spatial-diagnostics-output-1.svg)
+
+Figure 7: Spatial pattern diagnostics over the four-year uncontrolled
+run: number of disconnected infested patches (top) and Moran’s I spatial
+autocorrelation (bottom).
+
+</div>

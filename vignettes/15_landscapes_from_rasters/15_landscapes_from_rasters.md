@@ -53,7 +53,7 @@ path = joinpath(mktempdir(), "host.tif")
 write(path, landcover)
 ```
 
-    "/var/folders/yh/30rj513j6mn1n7x556c2v4w80000gn/T/jl_vgsJWo/host.tif"
+    "/var/folders/c6/59qzccwd6gq5gx80vz_6ybhr0000gn/T/jl_lxLjFP/host.tif"
 
 Reading the file back gives a raster backed by the file. The X and Y
 dimensions keep their coordinates and projection, and the file’s missing
@@ -87,7 +87,14 @@ heatmap(ifelse.(mask, density, NaN)'; yflip=true, aspect_ratio=:equal, c=:Greens
         framestyle=:none, title="host density (the lake is blank)", size=(500, 360))
 ```
 
-![](15_landscapes_from_rasters_files/figure-commonmark/cell-6-output-1.svg)
+<div id="fig-raster-host-density">
+
+![Green spatial heatmap with colorbar displaying heterogeneous host density across the rectangular landscape and a blank region marking the masked lake.](15_landscapes_from_rasters_files/figure-commonmark/fig-raster-host-density-output-1.svg)
+
+Figure 1: Host density raster on a 120 × 80 landscape with the masked
+lake appearing blank.
+
+</div>
 
 The lattice’s first axis is the raster’s X and its second Y, whatever
 order the file stores them in. Cell `(i, j)` of a state is the raster’s
@@ -146,7 +153,15 @@ plot([heatmap(ifelse.(mask, Float64.(u), NaN)'; c=[:lightyellow, :firebrick], cl
       for (t, u) in zip(sol.t[2:end], sol.u[2:end])]...; layout=(2, 3), size=(800, 420))
 ```
 
-![](15_landscapes_from_rasters_files/figure-commonmark/cell-8-output-1.svg)
+<div id="fig-raster-seasonal-spread">
+
+![Two-by-three grid of spatial maps showing a dark red infected region expanding from the upper central focus and wrapping around the blank lake mask over 48 months.](15_landscapes_from_rasters_files/figure-commonmark/fig-raster-seasonal-spread-output-1.svg)
+
+Figure 2: Seasonal pathogen spread across the raster landscape every 8
+months from month 8 to month 48 (light yellow healthy, dark red
+infected, white masked lake).
+
+</div>
 
 The maps are drawn with Y pointing south, as the raster’s coordinates
 do. The lake cells are blank: masked, they never update, and the
@@ -158,7 +173,14 @@ plot(0:48, infected; lw=2, legend=false, xlabel="month", ylabel="infected cells"
      size=(600, 300))
 ```
 
-![](15_landscapes_from_rasters_files/figure-commonmark/cell-9-output-1.svg)
+<div id="fig-raster-infected-curve">
+
+![Line plot of infected cells versus month from 0 to 48 rising in four distinct seasonal plateaus separated by flat dormant intervals.](15_landscapes_from_rasters_files/figure-commonmark/fig-raster-infected-curve-output-1.svg)
+
+Figure 3: Total number of infected cells over 48 months showing stepped
+seasonal bursts separated by winter pauses.
+
+</div>
 
 The number infected climbs in the warm months and stays flat in winter,
 when the temperature covariate makes infection unlikely.

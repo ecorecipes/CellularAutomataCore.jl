@@ -68,7 +68,14 @@ per time step, time running downwards.
 plot(sol; c=:binary, colorbar=false, size=(700, 380), title="Rule 30")
 ```
 
-![](01_getting_started_files/figure-commonmark/cell-5-output-1.svg)
+<div id="fig-rule30">
+
+![Binary space-time diagram of Rule 30 with time increasing downward, showing a chaotic triangular wedge expanding from a single central live cell.](01_getting_started_files/figure-commonmark/fig-rule30-output-1.svg)
+
+Figure 1: Space-time diagram of elementary cellular automaton Rule 30
+over 100 steps from a single seed cell.
+
+</div>
 
 The same data as a single array, with time as the **last** axis:
 
@@ -88,7 +95,14 @@ plot(solve(CAProblem(Wolfram(90), single_seed(129), 63));
      c=:binary, colorbar=false, size=(700, 380), title="Rule 90")
 ```
 
-![](01_getting_started_files/figure-commonmark/cell-7-output-1.svg)
+<div id="fig-rule90">
+
+![Binary space-time diagram of Rule 90 with time downward, producing a nested fractal Sierpiński triangle of black live cells on a white background.](01_getting_started_files/figure-commonmark/fig-rule90-output-1.svg)
+
+Figure 2: Space-time diagram of Rule 90 over 63 steps on 129 cells from
+a single seed, forming the Sierpiński gasket.
+
+</div>
 
 Wolfram sorted elementary rules into four classes by their behaviour
 from random initial states: uniform, periodic, chaotic and complex. Here
@@ -104,7 +118,15 @@ end
 plot(panels...; layout=(2, 2), size=(800, 600))
 ```
 
-![](01_getting_started_files/figure-commonmark/cell-8-output-1.svg)
+<div id="fig-wolfram-classes">
+
+![Two-by-two grid of binary space-time diagrams from the same random start: Rule 250 settles to uniform chequerboard stripes, Rule 108 forms vertical periodic bands, Rule 30 produces chaotic triangles, and Rule 110 exhibits interacting localised gliders.](01_getting_started_files/figure-commonmark/fig-wolfram-classes-output-1.svg)
+
+Figure 3: Representative elementary cellular automata from Wolfram’s
+four classes on a 150-cell ring over 100 steps: Rule 250 (uniform), Rule
+108 (periodic), Rule 30 (chaotic), and Rule 110 (complex).
+
+</div>
 
 ## Saving less, stepping by hand
 
@@ -169,7 +191,14 @@ plot([plot(sol; snapshot=i, c=:binary, colorbar=false) for i in 1:6]...;
      layout=(2, 3), size=(800, 540))
 ```
 
-![](01_getting_started_files/figure-commonmark/cell-12-output-1.svg)
+<div id="fig-glider">
+
+![Two-by-three grid of binary 20 by 20 snapshots showing a five-cell glider translating diagonally across the lattice and wrapping around the periodic boundary.](01_getting_started_files/figure-commonmark/fig-glider-output-1.svg)
+
+Figure 4: Six snapshots of a Conway’s Game of Life glider traversing a
+20 × 20 torus every 8 steps from t = 0 to t = 40.
+
+</div>
 
 After 40 steps the glider has moved 10 cells down and 10 to the right:
 
@@ -191,7 +220,14 @@ plot(plot(sol; c=:binary, colorbar=false),
      layout=(1, 2), size=(800, 360))
 ```
 
-![](01_getting_started_files/figure-commonmark/cell-14-output-1.svg)
+<div id="fig-life-soup">
+
+![Two-panel figure: left shows sparse still lifes and oscillators on a 120 by 120 binary grid at t = 300; right shows live cell count dropping sharply from around 7,000 toward a lower plateau over 300 steps.](01_getting_started_files/figure-commonmark/fig-life-soup-output-1.svg)
+
+Figure 5: Conway’s Game of Life on a 120 × 120 torus after 300 steps
+from a random soup (left) and the live-cell count over time (right).
+
+</div>
 
 ## Where next
 

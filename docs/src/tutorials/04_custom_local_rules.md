@@ -89,7 +89,18 @@ plot([plot(sol; snapshot=i, c=:inferno, colorbar=false) for i in 1:4]...; layout
      size=(900, 250))
 ```
 
-![](04_custom_local_rules_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-greenberg-hastings">
+```
+
+![Four sequential inferno-coloured spatial snapshots showing a broken planar wavefront curling into a sustained rotating spiral wave.](04_custom_local_rules_files/figure-commonmark/fig-greenberg-hastings-output-1.svg)
+
+Figure 1: Spiral wave formation in the three-state Greenberg–Hastings
+excitable medium on a 120 × 120 torus at steps 0, 40, 80, and 120.
+
+```@raw html
+</div>
+```
 
 The free end of the broken front curls round its refractory tail into a
 spiral wave, which then keeps rotating; with the Moore neighbourhood and
@@ -128,7 +139,18 @@ plot([plot(a; snapshot=i, c=:binary, colorbar=false) for i in 1:3]...; layout=(1
      size=(900, 300))
 ```
 
-![](04_custom_local_rules_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-voting-rule">
+```
+
+![Three sequential binary snapshots illustrating noisy initial states coalescing into smooth black and white domains.](04_custom_local_rules_files/figure-commonmark/fig-voting-rule-output-1.svg)
+
+Figure 2: Snapshots of the custom majority-voting local rule on a 2D
+torus across three saved time points.
+
+```@raw html
+</div>
+```
 
 ## Symbol states and random numbers: a forest-fire model
 
@@ -169,7 +191,19 @@ plot(plot(Torus(150, 150), code.(final_state(sol)); c=[:wheat, :forestgreen, :or
      layout=(1, 2), size=(850, 380))
 ```
 
-![](04_custom_local_rules_files/figure-commonmark/cell-10-output-1.svg)
+```@raw html
+<div id="fig-forest-fire">
+```
+
+![Two-panel figure: left shows irregular green forest patches, wheat clearings, and orange-red fire fronts at t = 600; right line plot shows fluctuating tree density settling into quasi-steady oscillations.](04_custom_local_rules_files/figure-commonmark/fig-forest-fire-output-1.svg)
+
+Figure 3: Drossel–Schwabl forest-fire model on a 150 × 150 torus:
+spatial snapshot at t = 600 (left; wheat empty, green tree, orange-red
+burning) and tree density over time (right).
+
+```@raw html
+</div>
+```
 
 ### Reproducibility
 
@@ -222,7 +256,18 @@ age = [c.alive ? Float64(c.age) : NaN for c in final_state(sol)]
 plot(Torus(90, 90), age; c=:viridis, size=(450, 400), title="age of live cells at t = 200")
 ```
 
-![](04_custom_local_rules_files/figure-commonmark/cell-13-output-1.svg)
+```@raw html
+<div id="fig-aged-life">
+```
+
+![Viridis heatmap with colorbar on a 90 by 90 grid where surviving still lifes and oscillators are coloured by their age in steps while dead cells are blank.](04_custom_local_rules_files/figure-commonmark/fig-aged-life-output-1.svg)
+
+Figure 4: Age of surviving live cells after 200 steps of an age-tracking
+Conway’s Game of Life struct state on a 90 × 90 torus.
+
+```@raw html
+</div>
+```
 
 ## Several layers: a host–pest model
 
@@ -264,7 +309,19 @@ plot([plot(sol; snapshot=i, layer=:pest, c=:reds, clims=(0, 0.6)) for i in 2:4].
      layout=(2, 3), size=(900, 560))
 ```
 
-![](04_custom_local_rules_files/figure-commonmark/cell-15-output-1.svg)
+```@raw html
+<div id="fig-host-pest-layers">
+```
+
+![Two-by-three grid of spatial heatmaps with colorbars showing expanding red pest waves in the top row matched by depleted troughs in green host health in the bottom row.](04_custom_local_rules_files/figure-commonmark/fig-host-pest-layers-output-1.svg)
+
+Figure 5: Coupled continuous host-pest cellular automaton at three saved
+time points: pest density (top row, reds) and host health (bottom row,
+greens).
+
+```@raw html
+</div>
+```
 
 The pests spread outwards as a ring-shaped front, leaving damaged hosts
 behind it. Once the front has swept the field the hosts partly recover,
@@ -306,7 +363,19 @@ plot(plot(sol; layer=:host, c=:greens, clims=(0, 1), title="host health at t = 4
      layout=(1, 2), size=(850, 380))
 ```
 
-![](04_custom_local_rules_files/figure-commonmark/cell-17-output-1.svg)
+```@raw html
+<div id="fig-seasonal-pest">
+```
+
+![Two-panel figure: left green heatmap shows stronger host recovery toward the right edge of the field at t = 400; right line plot shows periodic peaks and troughs in mean pest density every 50 steps.](04_custom_local_rules_files/figure-commonmark/fig-seasonal-pest-output-1.svg)
+
+Figure 6: Spatially graded seasonal host-pest automaton over 400 steps:
+host health map at t = 400 (left) and mean pest density oscillating with
+the 50-step seasonal cycle (right).
+
+```@raw html
+</div>
+```
 
 Mean pest density now pulses: it rises during each breeding season and
 collapses between them, and over these eight years each outbreak is

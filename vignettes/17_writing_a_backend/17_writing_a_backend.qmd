@@ -317,6 +317,9 @@ Timing every step on the large field, for longer, shows how the cost of each
 backend changes as the epidemic grows:
 
 ```{julia}
+#| label: fig-backend-timing
+#| fig-cap: "Per-step runtime (ms, log scale) over 100 steps of a spatial SIR epidemic on a 1,000 × 1,000 grid comparing ArrayBackend, FrontierBackend, and SparseBackend."
+#| fig-alt: "Log-scale line plot of milliseconds per step versus step showing ArrayBackend staying roughly constant while FrontierBackend and SparseBackend start orders of magnitude faster and grow with the active epidemic front."
 start = zeros(Int8, 1000, 1000)
 start[500, 500] = 1
 big = CAProblem(sir, start, 100, (β=0.2, γ=0.1); seed=1)

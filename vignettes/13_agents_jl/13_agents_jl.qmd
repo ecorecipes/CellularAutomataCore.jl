@@ -135,6 +135,9 @@ aphids = AgentsBackend(:grid; agent_type=Aphid, init! =colonise!,
 states of the crop.
 
 ```{julia}
+#| label: fig-agents-aphids-snapshots
+#| fig-cap: "Coupled crop lattice and Agents.jl aphid vectors at days 0, 30, 60, and 90 (crop: pale green susceptible, orange latent, dark red symptomatic; dots: grey non-viruliferous and blue viruliferous aphids)."
+#| fig-alt: "Four sequential spatial snapshots showing symptomatic crop clusters expanding across the field with scattered grey and blue aphid dots seeding new satellite foci beyond the initial infection sites."
 positions = SavedValues(Int, Vector{Tuple{Int,Int,Bool}})
 record(u, t, integ) = [(a.pos..., a.viruliferous) for a in allagents(agent_model(integ))]
 sol = solve(prob; backend=aphids, saveat=30,
@@ -158,6 +161,9 @@ carry the virus well beyond the three initial foci, and each satellite infection
 becomes a focus of its own. Without the aphids the epidemic barely moves:
 
 ```{julia}
+#| label: fig-agents-aphids-vs-root
+#| fig-cap: "Fraction of infected plants over 90 days comparing aphid-vectored spread with root-contact spread alone."
+#| fig-alt: "Two-line time-series plot showing rapid epidemic growth with aphids versus nearly flat low prevalence under root contact only."
 prevalence(s) = [count(>(0), u) / length(u) for u in s.u]
 dense = solve(prob; backend=aphids, saveat=5)
 alone = solve(prob; saveat=5)
@@ -208,6 +214,9 @@ Callbacks reach the agents through `agent_model`. Here an insecticide sprayed
 on day 30 kills 90% of the aphids then in the field; immigration carries on.
 
 ```{julia}
+#| label: fig-agents-spray-day30
+#| fig-cap: "Fraction of infected plants comparing untreated spread with an insecticide spray on day 30 (dashed vertical line) that removes 90% of aphids."
+#| fig-alt: "Two-line time-series plot diverging after the dashed vertical line at day 30, showing temporary slowing and lower cumulative infection in the sprayed run."
 function spray!(integ)
     model = agent_model(integ)
     for a in collect(allagents(model))
@@ -231,6 +240,9 @@ draws and its own aphid random numbers. Here is the fraction of plants infected
 at day 60, untreated and sprayed, over 40 runs each.
 
 ```{julia}
+#| label: fig-agents-ensemble-hist
+#| fig-cap: "Distribution of fraction of plants infected at day 60 across 40 stochastic replicates comparing untreated fields with spraying on day 30."
+#| fig-alt: "Overlapping histograms of final day-60 infection fraction showing the sprayed distribution shifted substantially lower than the untreated distribution."
 day60 = remake(prob; tspan=(0, 60))
 final_prevalence = (s, ctx) -> (count(>(0), final_state(s)) / n^2, false)
 ens = EnsembleProblem(day60; output_func=final_prevalence)
@@ -298,6 +310,9 @@ season = CAProblem(blight, start, 30, (spread=0.02, transmit=0.5); space=network
 ```
 
 ```{julia}
+#| label: fig-agents-traders-network
+#| fig-cap: "Blight spread on a road network of farms after 30 steps: local road spread alone (left) versus spread with three mobile trader agents (right; pale green healthy, dark red infected)."
+#| fig-alt: "Two side-by-side network graphs of grey road edges connecting farm nodes: few dark red infected nodes under blight alone on the left, versus widespread dark red infected nodes across distant clusters when three traders move on the right."
 function draw(u; title)
     p = plot(; title, legend=false, aspect_ratio=1, ticks=false, framestyle=:box)
     for (i, j) in roads

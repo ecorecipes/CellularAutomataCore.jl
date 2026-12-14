@@ -50,7 +50,19 @@ plot([plot(sol; c=:binary, colorbar=false, title=name, titlefontsize=10) for (na
      layout=(1, 4), size=(900, 250))
 ```
 
-![](06_update_schemes_files/figure-commonmark/cell-3-output-1.svg)
+```@raw html
+<div id="fig-update-schemes-snapshots">
+```
+
+![Four side-by-side 80 by 80 binary snapshots showing sparse still lifes under Synchronous updates compared with dense labyrinthine textures under asynchronous schemes and distinct patterns under Checkerboard updates.](06_update_schemes_files/figure-commonmark/fig-update-schemes-snapshots-output-1.svg)
+
+Figure 1: Conway’s Game of Life after 200 steps from the same 80 × 80
+random soup under four update schemes: Synchronous, Stochastic(0.5),
+RandomSequential, and Checkerboard.
+
+```@raw html
+</div>
+```
 
 ``` julia
 plt = plot(; xlabel="t", ylabel="live fraction", size=(650, 350))
@@ -60,7 +72,19 @@ end
 plt
 ```
 
-![](06_update_schemes_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-update-schemes-density">
+```
+
+![Multi-line plot of live fraction versus time showing Synchronous decaying quickly to a low fraction while RandomSequential and Stochastic(0.5) remain at higher densities.](06_update_schemes_files/figure-commonmark/fig-update-schemes-density-output-1.svg)
+
+Figure 2: Live-cell fraction over 200 steps of Conway’s Game of Life
+under Synchronous, Stochastic(0.5), RandomSequential, and Checkerboard
+update schemes.
+
+```@raw html
+</div>
+```
 
 Synchronous Life burns down to a sparse scattering of still lifes and
 oscillators, about 6% of cells alive after 200 steps. All three
@@ -113,7 +137,19 @@ end
 plt
 ```
 
-![](06_update_schemes_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-stochastic-synchrony">
+```
+
+![Four-curve line plot of live fraction versus time showing slower decay and higher persistent density as the update probability p decreases from 1.0 to 0.25.](06_update_schemes_files/figure-commonmark/fig-stochastic-synchrony-output-1.svg)
+
+Figure 3: Live-cell fraction over 300 steps of Conway’s Game of Life
+under Stochastic(p) updates for synchrony probabilities p = 1.0, 0.75,
+0.5, and 0.25.
+
+```@raw html
+</div>
+```
 
 ## Block rules and the Margolus scheme
 
@@ -159,7 +195,18 @@ plot([plot(sol; snapshot=i, c=[:white, :goldenrod, :grey30], colorbar=false) for
      layout=(1, 4), size=(900, 250))
 ```
 
-![](06_update_schemes_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-falling-sand">
+```
+
+![Four sequential 64 by 64 grid snapshots showing a golden block of sand falling under gravity, splitting over a dark grey horizontal shelf, and piling on the floor while conserving particle count.](06_update_schemes_files/figure-commonmark/fig-falling-sand-output-1.svg)
+
+Figure 4: Margolus block-rule falling-sand automaton on a 64 × 64 grid
+at steps 0, 40, 80, and 120 (white empty, gold sand, dark grey walls).
+
+```@raw html
+</div>
+```
 
 The amount of sand never changes:
 
@@ -197,7 +244,19 @@ plot(plot([plot(sol; snapshot=i, c=:binary, colorbar=false) for i in (1, 3, 5)].
      layout=(1, 2), size=(900, 280))
 ```
 
-![](06_update_schemes_files/figure-commonmark/cell-9-output-1.svg)
+```@raw html
+<div id="fig-margolus-diffusion">
+```
+
+![Composite figure showing a central black square of particles diffusing outward over three snapshots on the left, alongside a line plot with markers showing root-mean-square distance growing sublinearly with time on the right.](06_update_schemes_files/figure-commonmark/fig-margolus-diffusion-output-1.svg)
+
+Figure 5: Random-rotation Margolus block diffusion on a 96 × 96 lattice:
+particle snapshots at t = 0, 200, and 400 (left three panels) and
+root-mean-square spread over time (right).
+
+```@raw html
+</div>
+```
 
 ``` julia
 [sum(x) for x in sol.u]

@@ -39,7 +39,14 @@ plot([plot(sol; snapshot=i, c=:inferno, colorbar=false) for i in 2:5]...; layout
      size=(900, 250))
 ```
 
-![](09_continuous_and_lenia_files/figure-commonmark/cell-3-output-1.svg)
+<div id="fig-heat-diffusion">
+
+![Four sequential inferno-coloured heatmaps showing a central hot spot spreading smoothly outward into a wider, dimmer Gaussian bell over 400 steps.](09_continuous_and_lenia_files/figure-commonmark/fig-heat-diffusion-output-1.svg)
+
+Figure 1: Two-dimensional finite-difference heat diffusion from a point
+source on a 101 × 101 torus at steps 100, 200, 300, and 400.
+
+</div>
 
 On a torus the total is conserved, up to rounding:
 
@@ -102,7 +109,15 @@ plot([plot(solve(CAProblem(gray_scott, u0, 6000, merge((Du=1.0, Dv=0.5), p));
       for (name, p) in patterns]...; layout=(1, 2), size=(800, 400))
 ```
 
-![](09_continuous_and_lenia_files/figure-commonmark/cell-7-output-1.svg)
+<div id="fig-gray-scott">
+
+![Two side-by-side viridis heatmaps at t = 6000 showing regularly spaced yellow-green spots on the left and winding interconnected stripes on the right.](09_continuous_and_lenia_files/figure-commonmark/fig-gray-scott-output-1.svg)
+
+Figure 2: Gray–Scott reaction-diffusion patterns (layer v) after 6,000
+steps on a 128 × 128 torus: Turing spots (left, F = 0.0367, k = 0.0649)
+and labyrinthine stripes (right, F = 0.06, k = 0.062).
+
+</div>
 
 With $F = 0.0367$, $k = 0.0649$ the initial square breaks into spots
 that keep dividing until they fill the lattice; with $F = 0.06$,
@@ -134,7 +149,14 @@ heatmap(begin
         size=(380, 340))
 ```
 
-![](09_continuous_and_lenia_files/figure-commonmark/cell-8-output-1.svg)
+<div id="fig-lenia-kernel">
+
+![Viridis heatmap with colorbar showing a bright concentric annulus peaking near half the kernel radius and tapering to zero at the centre and outer edge.](09_continuous_and_lenia_files/figure-commonmark/fig-lenia-kernel-output-1.svg)
+
+Figure 3: Two-dimensional ring-shaped Lenia dispersal kernel with radius
+R = 13 on a 27 × 27 grid.
+
+</div>
 
 *Orbium unicaudatus* is Lenia’s glider. `ORBIUM` holds its 20 × 20 seed;
 on a torus it travels steadily without losing shape.
@@ -147,7 +169,14 @@ plot([plot(sol; snapshot=i, c=:inferno, clims=(0, 1), colorbar=false) for i in 1
      layout=(1, 5), size=(950, 210))
 ```
 
-![](09_continuous_and_lenia_files/figure-commonmark/cell-9-output-1.svg)
+<div id="fig-lenia-orbium">
+
+![Five sequential inferno heatmaps showing the crescent-shaped Orbium glider moving diagonally across the periodic lattice without losing its form.](09_continuous_and_lenia_files/figure-commonmark/fig-lenia-orbium-output-1.svg)
+
+Figure 4: Lenia glider Orbium unicaudatus translating stably across a 96
+× 96 torus at steps 0, 150, 300, 450, and 600.
+
+</div>
 
 ``` julia
 mass = sum.(sol.u)
@@ -172,7 +201,15 @@ end
 plot(outcomes...; layout=(1, 3), size=(800, 280))
 ```
 
-![](09_continuous_and_lenia_files/figure-commonmark/cell-11-output-1.svg)
+<div id="fig-lenia-sensitivity">
+
+![Three side-by-side inferno heatmaps at t = 300: empty black at μ = 0.13, intact crescent glider at μ = 0.15, and a large spreading amorphous mass at μ = 0.17.](09_continuous_and_lenia_files/figure-commonmark/fig-lenia-sensitivity-output-1.svg)
+
+Figure 5: Sensitivity of Orbium unicaudatus after 300 steps to the Lenia
+growth-centre parameter μ: fading at μ = 0.13, persisting at μ = 0.15,
+and expanding into an irregular blob at μ = 0.17.
+
+</div>
 
 ## References
 

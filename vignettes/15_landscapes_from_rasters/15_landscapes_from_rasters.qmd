@@ -78,6 +78,9 @@ density = raster_covariate(r; missing_as=0)
 ```
 
 ```{julia}
+#| label: fig-raster-host-density
+#| fig-cap: "Host density raster on a 120 × 80 landscape with the masked lake appearing blank."
+#| fig-alt: "Green spatial heatmap with colorbar displaying heterogeneous host density across the rectangular landscape and a blank region marking the masked lake."
 heatmap(ifelse.(mask, density, NaN)'; yflip=true, aspect_ratio=:equal, c=:Greens,
         framestyle=:none, title="host density (the lake is blank)", size=(500, 360))
 ```
@@ -112,6 +115,9 @@ neighbours, scaled by a temperature suitability that peaks at 24 °C. The lake
 cells are masked, so they never change and do not carry the disease:
 
 ```{julia}
+#| label: fig-raster-seasonal-spread
+#| fig-cap: "Seasonal pathogen spread across the raster landscape every 8 months from month 8 to month 48 (light yellow healthy, dark red infected, white masked lake)."
+#| fig-alt: "Two-by-three grid of spatial maps showing a dark red infected region expanding from the upper central focus and wrapping around the blank lake mask over 48 months."
 model = @camodel Seasonal begin
     @states state::Int8 = 0 ∈ (0, 1)
     @parameters β = 0.9 optimum = 24.0 width = 6.0
@@ -140,6 +146,9 @@ lake cells are blank: masked, they never update, and the infection spreads
 around the lake rather than across it.
 
 ```{julia}
+#| label: fig-raster-infected-curve
+#| fig-cap: "Total number of infected cells over 48 months showing stepped seasonal bursts separated by winter pauses."
+#| fig-alt: "Line plot of infected cells versus month from 0 to 48 rising in four distinct seasonal plateaus separated by flat dormant intervals."
 infected = [count(==(1), u) for u in solve(prob).u]
 plot(0:48, infected; lw=2, legend=false, xlabel="month", ylabel="infected cells",
      size=(600, 300))

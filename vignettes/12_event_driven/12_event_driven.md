@@ -73,7 +73,14 @@ plot([plot(sol; snapshot=i, c=:binary, colorbar=false, title="t = $(sol.t[i])")
       for i in eachindex(sol.t)]...; layout=(1, 4), size=(900, 250))
 ```
 
-![](12_event_driven_files/figure-commonmark/cell-5-output-1.svg)
+<div id="fig-gillespie-snapshots">
+
+![Four sequential binary lattice snapshots showing an expanding cluster of infected black cells in continuous time.](12_event_driven_files/figure-commonmark/fig-gillespie-snapshots-output-1.svg)
+
+Figure 1: Continuous-time Gillespie spatial contact-process snapshots at
+four saved real times.
+
+</div>
 
 The contact process on the square lattice persists only when β/γ exceeds
 about 1.65. At 2.5 the infection spreads outwards as a ragged front, and
@@ -105,7 +112,14 @@ solve(prob, Gillespie(); callback=SavingCallback((u, t, integ) -> mean(u), preva
 plot(prevalence.t, prevalence.saveval; xlabel="time", ylabel="prevalence", legend=false)
 ```
 
-![](12_event_driven_files/figure-commonmark/cell-7-output-1.svg)
+<div id="fig-gillespie-prevalence">
+
+![Line plot of prevalence versus continuous time rising from near zero toward a fluctuating endemic equilibrium.](12_event_driven_files/figure-commonmark/fig-gillespie-prevalence-output-1.svg)
+
+Figure 2: Continuous-time infection prevalence recorded every 0.1 time
+units using SavingCallback under Gillespie dynamics.
+
+</div>
 
 ## Three methods
 
@@ -144,7 +158,7 @@ times = map((:next_reaction, :direct, :composition_rejection)) do m
 end
 ```
 
-    (:next_reaction => 0.002112667, :direct => 0.038457667, :composition_rejection => 0.001979584)
+    (:next_reaction => 0.001338625, :direct => 0.017607542, :composition_rejection => 0.001194667)
 
 The random numbers are counter-based, as everywhere in the package: a
 cell’s `n`-th waiting time is a function of the seed, the cell and `n`
@@ -166,7 +180,15 @@ plot([plot(s; snapshot=i, c=:binary, colorbar=false, title="t = $(s.t[i])")
       for i in 2:4]...; layout=(1, 3), size=(800, 260))
 ```
 
-![](12_event_driven_files/figure-commonmark/cell-10-output-1.svg)
+<div id="fig-gillespie-roguing">
+
+![Three binary lattice snapshots showing dense infection across the grid at t = 5.999, complete clearance of the left half at t = 6.0, and partial reinvasion from the right half by t = 12.0.](12_event_driven_files/figure-commonmark/fig-gillespie-roguing-output-1.svg)
+
+Figure 3: Effect of roguing (clearing the left half of the lattice at t
+= 6): snapshots immediately before (t = 5.999), immediately after (t =
+6.0), and after reinvasion (t = 12.0).
+
+</div>
 
 Changing the parameters from a callback (`integ.p = ...`) changes every
 rate from that moment on. Here transmission falls to a quarter at t = 6,
@@ -187,7 +209,15 @@ plot!(sprayed.t, sprayed.saveval; label="sprayed at t = 6")
 vline!([6.0]; label=nothing, ls=:dash, c=:grey)
 ```
 
-![](12_event_driven_files/figure-commonmark/cell-11-output-1.svg)
+<div id="fig-gillespie-spray">
+
+![Two-line time-series plot diverging after the vertical dashed line at t = 6, with the sprayed trajectory declining slowly toward extinction while the untreated trajectory remains elevated.](12_event_driven_files/figure-commonmark/fig-gillespie-spray-output-1.svg)
+
+Figure 4: Prevalence trajectories comparing the untreated epidemic
+against a spray intervention at t = 6 (dashed vertical line) that
+quarters the transmission rate.
+
+</div>
 
 ## A sparse, seasonal landscape
 
@@ -240,7 +270,14 @@ plot(0:11, season[1, 1, :]; xlabel="month", ylabel="suitability", legend=false,
      size=(500, 250), marker=:circle)
 ```
 
-![](12_event_driven_files/figure-commonmark/cell-13-output-1.svg)
+<div id="fig-gillespie-season">
+
+![Line plot with circular markers over months 0 to 11 showing suitability peaking at 1.0 in month 0, dropping to 0.0 at month 6, and rising back toward 1.0.](12_event_driven_files/figure-commonmark/fig-gillespie-season-output-1.svg)
+
+Figure 5: Twelve-month sinusoidal suitability covariate driving seasonal
+transmission in the continuous-time SIR model.
+
+</div>
 
 ``` julia
 p = CAProblem(sir, (state=start,), 24.0; space=Torus(m, m), mask=hosts,
@@ -251,7 +288,15 @@ plot([plot(Torus(m, m), u; c=[:white, :palegreen, :red, :grey40], clims=(0, 3),
      layout=(1, 4), size=(950, 260))
 ```
 
-![](12_event_driven_files/figure-commonmark/cell-14-output-1.svg)
+<div id="fig-gillespie-seasonal-sir">
+
+![Four sequential 120 by 120 spatial snapshots showing an expanding epidemic ring moving across the 60% host mask while leaving a dark grey removed core.](12_event_driven_files/figure-commonmark/fig-gillespie-seasonal-sir-output-1.svg)
+
+Figure 6: Seasonal masked continuous-time SIR snapshots at t = 6, 12,
+18, and 24 on a 120 × 120 torus (white non-host, pale green susceptible,
+red infectious, dark grey removed).
+
+</div>
 
 ## Dispersal through a kernel
 
@@ -278,7 +323,15 @@ plot([plot(Torus(120, 120), u; c=[:palegreen, :red, :grey40], clims=(0, 2),
      layout=(1, 3), size=(800, 280))
 ```
 
-![](12_event_driven_files/figure-commonmark/cell-15-output-1.svg)
+<div id="fig-gillespie-kernel-sir">
+
+![Three sequential 120 by 120 spatial snapshots showing scattered red satellite infections ahead of a dark grey removed centre under kernel-weighted continuous-time spread.](12_event_driven_files/figure-commonmark/fig-gillespie-kernel-sir-output-1.svg)
+
+Figure 7: Continuous-time SIR spread driven by an exponential spore
+dispersal kernel at t = 6, 10, and 14 on a 120 × 120 torus (pale green
+susceptible, red infectious, dark grey removed).
+
+</div>
 
 With exponential dispersal of mean distance two cells, the epidemic
 grows as a ragged front with satellite foci ahead of it, which a
@@ -320,7 +373,14 @@ histogram(ens.u ./ count(hosts); bins=15, xlabel="fraction of hosts removed",
           ylabel="trajectories", legend=false, size=(500, 300))
 ```
 
-![](12_event_driven_files/figure-commonmark/cell-17-output-1.svg)
+<div id="fig-gillespie-ensemble-hist">
+
+![Histogram over 15 bins showing the distribution of final fraction of hosts removed across 40 stochastic replicates.](12_event_driven_files/figure-commonmark/fig-gillespie-ensemble-hist-output-1.svg)
+
+Figure 8: Distribution of final fraction of hosts removed across 40
+Gillespie ensemble trajectories in the seasonal landscape.
+
+</div>
 
 ## The same rule in discrete time
 
@@ -351,7 +411,15 @@ end
 plot!()
 ```
 
-![](12_event_driven_files/figure-commonmark/cell-18-output-1.svg)
+<div id="fig-gillespie-vs-synchronous">
+
+![Line plot of prevalence versus rescaled time comparing the solid Gillespie curve against dashed synchronous curves that move progressively closer as the step refinement factor k increases from 1 to 4.](12_event_driven_files/figure-commonmark/fig-gillespie-vs-synchronous-output-1.svg)
+
+Figure 9: Convergence of discrete-time synchronous updates (dashed
+curves with rates divided by k = 1, 2, 4) toward the exact
+continuous-time Gillespie prevalence curve (solid).
+
+</div>
 
 <div id="refs" class="references csl-bib-body hanging-indent">
 

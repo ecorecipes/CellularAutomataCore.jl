@@ -60,6 +60,9 @@ sol.t
 ```
 
 ```{julia}
+#| label: fig-gillespie-snapshots
+#| fig-cap: "Continuous-time Gillespie spatial contact-process snapshots at four saved real times."
+#| fig-alt: "Four sequential binary lattice snapshots showing an expanding cluster of infected black cells in continuous time."
 plot([plot(sol; snapshot=i, c=:binary, colorbar=false, title="t = $(sol.t[i])")
       for i in eachindex(sol.t)]...; layout=(1, 4), size=(900, 250))
 ```
@@ -86,6 +89,9 @@ Saving whole lattices is expensive. A `SavingCallback` records a summary at real
 times instead; here the prevalence every 0.1 time units.
 
 ```{julia}
+#| label: fig-gillespie-prevalence
+#| fig-cap: "Continuous-time infection prevalence recorded every 0.1 time units using SavingCallback under Gillespie dynamics."
+#| fig-alt: "Line plot of prevalence versus continuous time rising from near zero toward a fluctuating endemic equilibrium."
 prevalence = SavedValues(Float64, Float64)
 solve(prob, Gillespie(); callback=SavingCallback((u, t, integ) -> mean(u), prevalence;
                                                  saveat=0.1))
@@ -136,6 +142,9 @@ there. Here every infected cell in the left half of the lattice is cleared
 (roguing) at t = 6.
 
 ```{julia}
+#| label: fig-gillespie-roguing
+#| fig-cap: "Effect of roguing (clearing the left half of the lattice at t = 6): snapshots immediately before (t = 5.999), immediately after (t = 6.0), and after reinvasion (t = 12.0)."
+#| fig-alt: "Three binary lattice snapshots showing dense infection across the grid at t = 5.999, complete clearance of the left half at t = 6.0, and partial reinvasion from the right half by t = 12.0."
 rogue! = integ -> (integ.u[:, 1:(n ÷ 2)] .= 0)
 s = solve(prob, Gillespie(); saveat=[5.999, 6.0, 12.0],
           callback=PresetTimeCallback([6.0], rogue!))
@@ -151,6 +160,9 @@ out, but slowly: each cell still has four neighbours to infect, and dense
 infected patches persist for a long time before fluctuations clear them.
 
 ```{julia}
+#| label: fig-gillespie-spray
+#| fig-cap: "Prevalence trajectories comparing the untreated epidemic against a spray intervention at t = 6 (dashed vertical line) that quarters the transmission rate."
+#| fig-alt: "Two-line time-series plot diverging after the vertical dashed line at t = 6, with the sprayed trajectory declining slowly toward extinction while the untreated trajectory remains elevated."
 spray = PresetTimeCallback([6.0], integ -> (integ.p = (β=integ.p.β / 4, γ=integ.p.γ)))
 sprayed = SavedValues(Float64, Float64)
 solve(prob, Gillespie();
@@ -190,6 +202,9 @@ end
 ```
 
 ```{julia}
+#| label: fig-gillespie-season
+#| fig-cap: "Twelve-month sinusoidal suitability covariate driving seasonal transmission in the continuous-time SIR model."
+#| fig-alt: "Line plot with circular markers over months 0 to 11 showing suitability peaking at 1.0 in month 0, dropping to 0.0 at month 6, and rising back toward 1.0."
 m = 120
 hosts = rand(Xoshiro(3), m, m) .< 0.6
 start = Int8.(hosts)               # every host susceptible ...
@@ -202,6 +217,9 @@ plot(0:11, season[1, 1, :]; xlabel="month", ylabel="suitability", legend=false,
 ```
 
 ```{julia}
+#| label: fig-gillespie-seasonal-sir
+#| fig-cap: "Seasonal masked continuous-time SIR snapshots at t = 6, 12, 18, and 24 on a 120 × 120 torus (white non-host, pale green susceptible, red infectious, dark grey removed)."
+#| fig-alt: "Four sequential 120 by 120 spatial snapshots showing an expanding epidemic ring moving across the 60% host mask while leaving a dark grey removed core."
 p = CAProblem(sir, (state=start,), 24.0; space=Torus(m, m), mask=hosts,
               covariates=(season=season,), seed=4)
 ssol = solve(p, Gillespie(); saveat=6.0)
@@ -220,6 +238,9 @@ kernel gains its weighted change, and their rates are recomputed. An event then
 costs time in proportion to the kernel's size, not the lattice's.
 
 ```{julia}
+#| label: fig-gillespie-kernel-sir
+#| fig-cap: "Continuous-time SIR spread driven by an exponential spore dispersal kernel at t = 6, 10, and 14 on a 120 × 120 torus (pale green susceptible, red infectious, dark grey removed)."
+#| fig-alt: "Three sequential 120 by 120 spatial snapshots showing scattered red satellite infections ahead of a dark grey removed centre under kernel-weighted continuous-time spread."
 spores = EventRule() do c, nbrs, ctx
     c == 0 ? (ctx.p.β * field(ctx, :pressure) => 1,) : c == 1 ? (ctx.p.γ => 2,) : ()
 end
@@ -265,6 +286,9 @@ An `EnsembleProblem` gives every trajectory its own seed, as in discrete time.
 Here is the distribution of the final epidemic size in the seasonal landscape.
 
 ```{julia}
+#| label: fig-gillespie-ensemble-hist
+#| fig-cap: "Distribution of final fraction of hosts removed across 40 Gillespie ensemble trajectories in the seasonal landscape."
+#| fig-alt: "Histogram over 15 bins showing the distribution of final fraction of hosts removed across 40 stochastic replicates."
 ens = solve(EnsembleProblem(p; output_func=(s, ctx) -> (count(==(3), final_state(s)), false)),
             Gillespie(), EnsembleThreads(); trajectories=40, save_everystep=false)
 histogram(ens.u ./ count(hosts); bins=15, xlabel="fraction of hosts removed",
@@ -284,6 +308,9 @@ and the run lengthened `k` times, which leaves the exact process unchanged up to
 a rescaling of time but makes each step a smaller slice of it.
 
 ```{julia}
+#| label: fig-gillespie-vs-synchronous
+#| fig-cap: "Convergence of discrete-time synchronous updates (dashed curves with rates divided by k = 1, 2, 4) toward the exact continuous-time Gillespie prevalence curve (solid)."
+#| fig-alt: "Line plot of prevalence versus rescaled time comparing the solid Gillespie curve against dashed synchronous curves that move progressively closer as the step refinement factor k increases from 1 to 4."
 function prevalence_curve(k; exact)
     q = remake(prob; p=(β=0.2 / k, γ=0.1 / k), tspan=exact ? 100.0k : 100k)
     saved = SavedValues(exact ? Float64 : Int, Float64)

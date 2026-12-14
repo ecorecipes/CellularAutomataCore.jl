@@ -58,7 +58,19 @@ plot([heatmap(kernel_image(k); title=name, titlefontsize=9, aspect_ratio=:equal,
      layout=(2, 3), size=(800, 560))
 ```
 
-![](07_dispersal_kernels_files/figure-commonmark/cell-3-output-1.svg)
+```@raw html
+<div id="fig-kernel-shapes">
+```
+
+![Two-by-three grid of viridis heatmaps showing isotropic peaks for Gaussian, Exponential, and PowerLaw kernels, a flat disk for Uniform, an eastward-shifted oval for wind, and a concentric ring for Lenia.](07_dispersal_kernels_files/figure-commonmark/fig-kernel-shapes-output-1.svg)
+
+Figure 1: Two-dimensional spatial weight footprints of six dispersal
+kernels: Gaussian(σ = 3), Exponential(2), PowerLaw(α = 2), Uniform(6),
+eastward AnisotropicKernel, and Lenia shell.
+
+```@raw html
+</div>
+```
 
 On a log scale the tails differ by orders of magnitude: the power law
 keeps far more weight at long range.
@@ -74,7 +86,18 @@ end
 plt
 ```
 
-![](07_dispersal_kernels_files/figure-commonmark/cell-4-output-1.svg)
+```@raw html
+<div id="fig-kernel-tails">
+```
+
+![Log-linear plot of relative weight versus distance showing Gaussian decaying steepest, Exponential linearly, and PowerLaw retaining orders of magnitude more weight in the tail.](07_dispersal_kernels_files/figure-commonmark/fig-kernel-tails-output-1.svg)
+
+Figure 2: Radial decay of relative kernel weight on a logarithmic scale
+from distance 0 to 12 for Gaussian, Exponential, and PowerLaw kernels.
+
+```@raw html
+</div>
+```
 
 `AnisotropicKernel(base, direction, strength)` tilts a kernel towards a
 direction (radians: `0` is east, towards increasing column index, `π/2`
@@ -108,7 +131,19 @@ plot([plot(sol; snapshot=4, c=:binary, colorbar=false, title=name, titlefontsize
       for (name, sol) in sols]...; layout=(1, 3), size=(900, 300))
 ```
 
-![](07_dispersal_kernels_files/figure-commonmark/cell-5-output-1.svg)
+```@raw html
+<div id="fig-invasion-fronts">
+```
+
+![Three 151 by 151 binary snapshots comparing a compact circular front under Gaussian dispersal, scattered long-range satellite foci under the power-law kernel, and a north-east-skewed oval under anisotropic wind dispersal.](07_dispersal_kernels_files/figure-commonmark/fig-invasion-fronts-output-1.svg)
+
+Figure 3: Spatial invasion fronts at t = 60 on a 151 × 151 torus under
+Gaussian, power-law, and north-east wind-driven anisotropic dispersal
+kernels.
+
+```@raw html
+</div>
+```
 
 After 60 steps the Gaussian invasion is a compact patch around its
 source. The fat-tailed power law has spread several times as far, ragged
@@ -127,7 +162,18 @@ end
 plt
 ```
 
-![](07_dispersal_kernels_files/figure-commonmark/cell-6-output-1.svg)
+```@raw html
+<div id="fig-invasion-curves">
+```
+
+![Log-scale line plot of infected cell count versus time showing accelerating growth under the fat-tailed power-law kernel compared with steadier expansion under Gaussian and wind-shifted Gaussian kernels.](07_dispersal_kernels_files/figure-commonmark/fig-invasion-curves-output-1.svg)
+
+Figure 4: Number of infected cells on a log scale over 60 steps under
+Gaussian, power-law, and north-east wind dispersal kernels.
+
+```@raw html
+</div>
+```
 
 ## Fields and ordinary neighbours together
 
@@ -150,7 +196,18 @@ plot([plot(sol; snapshot=i, c=:binary, colorbar=false) for i in 1:3]...; layout=
      size=(900, 300))
 ```
 
-![](07_dispersal_kernels_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-two-route-spread">
+```
+
+![Three sequential binary snapshots showing a dense core expanding by contact alongside downwind satellite clusters seeded to the east by airborne spores.](07_dispersal_kernels_files/figure-commonmark/fig-two-route-spread-output-1.svg)
+
+Figure 5: Combined nearest-neighbour contact and eastward airborne spore
+dispersal on a 151 × 151 torus at t = 0, 25, and 50.
+
+```@raw html
+</div>
+```
 
 ## Direct sums and FFTs
 
@@ -174,8 +231,8 @@ ff = final_state(solve(CAProblem(probe, x, 1;
 maximum(abs.(fd .- ff))
 ```
 
-    direct  29.7 ms
-    fft     1.0 ms
+    direct  13.0 ms
+    fft     0.8 ms
 
     2.220446049250313e-15
 

@@ -60,6 +60,9 @@ The field is surveyed on days 20 and 30. The "true" epidemic is one run of the
 model, with a seed that no simulation below uses.
 
 ```{julia}
+#| label: fig-calib-surveys
+#| fig-cap: "Synthetic field surveys of infected plants (dark red) among healthy plants (pale green) on day 20 (left) and day 30 (right)."
+#| fig-alt: "Two side-by-side spatial field maps comparing the smaller infected foci surveyed at day 20 on the left with their larger expanded footprint at day 30 on the right."
 field = solve(remake(prob; seed=999); saveat=[20, 30])
 day20, day30 = field.u[2], field.u[3]
 plot(plot(prob.space, day20; c=[:palegreen, :darkred], colorbar=false,
@@ -77,6 +80,9 @@ Suppose the parameters are known and the model forecasts day 30 from the
 survey of day 20. A forecast is a problem that starts from the survey:
 
 ```{julia}
+#| label: fig-calib-single-forecast
+#| fig-cap: "Single stochastic forecast for day 30 initialized from the day-20 survey at the true parameters (left) compared with the observed day-30 survey (right)."
+#| fig-alt: "Two side-by-side field maps showing similar overall spread extent but different stochastic placement of individual satellite infections between the forecast and survey."
 forecast = CAProblem(spread, day20, (20, 30), truth; seed=1)
 predicted = final_state(solve(forecast; save_everystep=false))
 plot(plot(prob.space, predicted; c=[:palegreen, :darkred], colorbar=false,
@@ -114,6 +120,9 @@ then measures how well that risk ranks the plants that were infected above
 those that were not, among the plants still healthy on day 20.
 
 ```{julia}
+#| label: fig-calib-risk-map
+#| fig-cap: "Spatial risk map of infection probability by day 30 estimated across 200 ensemble trajectories starting from the day-20 survey."
+#| fig-alt: "Viridis heatmap with colorbar showing probability near 1.0 around existing day-20 foci and decaying halos of intermediate infection risk across neighbouring healthy plants."
 function risk(p; trajectories=200)
     ens = EnsembleProblem(remake(forecast; p);
                           output_func=(sol, ctx) -> (final_state(sol) .== 1, false))
@@ -182,6 +191,9 @@ simulations run on all threads, and the 100 closest are kept. `plot` shows the
 accepted values of each parameter against the prior:
 
 ```{julia}
+#| label: fig-calib-abc-marginals
+#| fig-cap: "Marginal posterior histograms of accepted ABC parameter samples calibrated to total infected plant count alone, overlaid against the prior."
+#| fig-alt: "Two side-by-side histograms displaying the accepted marginal distributions of transmission rate β and log10 dispersal rate λ from ABC rejection sampling."
 plot(by_count; size=(700, 320), bins=30, bottom_margin=4Plots.mm)
 ```
 
@@ -201,6 +213,9 @@ by_both = abc_rejection(calibrate, prior, d_both, observed; n=5000, rng=Xoshiro(
 ```
 
 ```{julia}
+#| label: fig-calib-abc-joint
+#| fig-cap: "Joint posterior scatter of β versus log10 λ comparing ABC calibration on infected plant counts alone versus both infected counts and number of foci, with true parameters marked by a black star."
+#| fig-alt: "Scatter plot of β against log10 λ showing a broad banana-shaped ridge when matching counts alone, tightened around the black star truth when adding the number of foci summary."
 scatterpoints(res) = ([s.β for s in res.samples], [s.log10λ for s in res.samples])
 scatter(scatterpoints(by_count)...; label="infected plants", ms=3, msw=0, alpha=0.7,
         xlabel="β", ylabel="log10λ")
@@ -258,6 +273,9 @@ new_infections = [count((u .== 1) .& healthy) for u in runs.u]
 ```
 
 ```{julia}
+#| label: fig-calib-posterior-predictive
+#| fig-cap: "Posterior predictive histogram of new infections between days 20 and 30 compared against the observed survey count (vertical black line)."
+#| fig-alt: "Histogram of predicted new infections across posterior draws with a solid black vertical line marking the observed survey count well within the predictive distribution."
 histogram(new_infections; bins=20, label="forecast",
           xlabel="new infections, days 20 to 30", ylabel="runs")
 vline!([count(infected30 .& healthy)]; lw=3, c=:black, label="survey")

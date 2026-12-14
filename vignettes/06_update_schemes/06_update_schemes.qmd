@@ -41,6 +41,9 @@ using Random
 The Game of Life from one random soup, under each scheme:
 
 ```{julia}
+#| label: fig-update-schemes-snapshots
+#| fig-cap: "Conway's Game of Life after 200 steps from the same 80 × 80 random soup under four update schemes: Synchronous, Stochastic(0.5), RandomSequential, and Checkerboard."
+#| fig-alt: "Four side-by-side 80 by 80 binary snapshots showing sparse still lifes under Synchronous updates compared with dense labyrinthine textures under asynchronous schemes and distinct patterns under Checkerboard updates."
 soup = Int8.(rand(Xoshiro(1), 0:1, 80, 80))
 schemes = ["Synchronous" => Synchronous(), "Stochastic(0.5)" => Stochastic(0.5),
            "RandomSequential" => RandomSequential(), "Checkerboard" => Checkerboard()]
@@ -51,6 +54,9 @@ plot([plot(sol; c=:binary, colorbar=false, title=name, titlefontsize=10) for (na
 ```
 
 ```{julia}
+#| label: fig-update-schemes-density
+#| fig-cap: "Live-cell fraction over 200 steps of Conway's Game of Life under Synchronous, Stochastic(0.5), RandomSequential, and Checkerboard update schemes."
+#| fig-alt: "Multi-line plot of live fraction versus time showing Synchronous decaying quickly to a low fraction while RandomSequential and Stochastic(0.5) remain at higher densities."
 plt = plot(; xlabel="t", ylabel="live fraction", size=(650, 350))
 for (name, sol) in sols
     plot!(plt, sol.t, [count(==(1), u) / length(u) for u in sol.u]; label=name)
@@ -96,6 +102,9 @@ so the run is reproducible on every backend. As `p` falls, Life's dynamics slow
 and change character:
 
 ```{julia}
+#| label: fig-stochastic-synchrony
+#| fig-cap: "Live-cell fraction over 300 steps of Conway's Game of Life under Stochastic(p) updates for synchrony probabilities p = 1.0, 0.75, 0.5, and 0.25."
+#| fig-alt: "Four-curve line plot of live fraction versus time showing slower decay and higher persistent density as the update probability p decreases from 1.0 to 0.25."
 plt = plot(; xlabel="t", ylabel="live fraction", size=(650, 350))
 for p in (1.0, 0.75, 0.5, 0.25)
     sol = solve(CAProblem(Life(), soup, 300; seed=3), Stochastic(p); saveat=5)
@@ -120,6 +129,9 @@ Here `1` is sand, `2` is wall and `0` is empty. Within a block, sand falls into
 an empty cell below it, and otherwise slides diagonally downwards if it can:
 
 ```{julia}
+#| label: fig-falling-sand
+#| fig-cap: "Margolus block-rule falling-sand automaton on a 64 × 64 grid at steps 0, 40, 80, and 120 (white empty, gold sand, dark grey walls)."
+#| fig-alt: "Four sequential 64 by 64 grid snapshots showing a golden block of sand falling under gravity, splitting over a dark grey horizontal shelf, and piling on the floor while conserving particle count."
 falling_sand = BlockRule() do block, ctx
     tl, bl, tr, br = block
     if tl == 1 && bl == 0
@@ -160,6 +172,9 @@ destroyed. The coin for each block comes from its context, so the run is
 reproducible.
 
 ```{julia}
+#| label: fig-margolus-diffusion
+#| fig-cap: "Random-rotation Margolus block diffusion on a 96 × 96 lattice: particle snapshots at t = 0, 200, and 400 (left three panels) and root-mean-square spread over time (right)."
+#| fig-alt: "Composite figure showing a central black square of particles diffusing outward over three snapshots on the left, alongside a line plot with markers showing root-mean-square distance growing sublinearly with time on the right."
 rotate = BlockRule() do b, ctx
     tl, bl, tr, br = b
     bernoulli(ctx, 0.5) ? (tr, tl, br, bl) : (bl, br, tl, tr)

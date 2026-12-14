@@ -162,7 +162,19 @@ end
 plot(panels...; layout=(1, 4), size=(950, 270))
 ```
 
-![](13_agents_jl_files/figure-commonmark/cell-7-output-1.svg)
+```@raw html
+<div id="fig-agents-aphids-snapshots">
+```
+
+![Four sequential spatial snapshots showing symptomatic crop clusters expanding across the field with scattered grey and blue aphid dots seeding new satellite foci beyond the initial infection sites.](13_agents_jl_files/figure-commonmark/fig-agents-aphids-snapshots-output-1.svg)
+
+Figure 1: Coupled crop lattice and Agents.jl aphid vectors at days 0,
+30, 60, and 90 (crop: pale green susceptible, orange latent, dark red
+symptomatic; dots: grey non-viruliferous and blue viruliferous aphids).
+
+```@raw html
+</div>
+```
 
 Healthy plants are green, infected plants orange and symptomatic plants
 dark red; grey dots are aphids and blue dots aphids carrying the virus.
@@ -179,7 +191,18 @@ plot(dense.t, prevalence(dense); label="with aphids", xlabel="day",
 plot!(alone.t, prevalence(alone); label="root contact only", lw=2)
 ```
 
-![](13_agents_jl_files/figure-commonmark/cell-8-output-1.svg)
+```@raw html
+<div id="fig-agents-aphids-vs-root">
+```
+
+![Two-line time-series plot showing rapid epidemic growth with aphids versus nearly flat low prevalence under root contact only.](13_agents_jl_files/figure-commonmark/fig-agents-aphids-vs-root-output-1.svg)
+
+Figure 2: Fraction of infected plants over 90 days comparing
+aphid-vectored spread with root-contact spread alone.
+
+```@raw html
+</div>
+```
 
 ## One agent per plant
 
@@ -221,7 +244,7 @@ solve(prob; backend=aphids); solve(prob; backend=plants)
 (grid=(@elapsed solve(prob; backend=aphids)), cells=(@elapsed solve(prob; backend=plants)))
 ```
 
-    (grid = 0.026756834, cells = 0.045602375)
+    (grid = 0.023664875, cells = 0.026324416)
 
 ## Insecticide from a callback
 
@@ -243,7 +266,19 @@ plot!(sprayed.t, prevalence(sprayed); label="sprayed on day 30", lw=2)
 vline!([30]; c=:grey, ls=:dash, label=nothing)
 ```
 
-![](13_agents_jl_files/figure-commonmark/cell-12-output-1.svg)
+```@raw html
+<div id="fig-agents-spray-day30">
+```
+
+![Two-line time-series plot diverging after the dashed vertical line at day 30, showing temporary slowing and lower cumulative infection in the sprayed run.](13_agents_jl_files/figure-commonmark/fig-agents-spray-day30-output-1.svg)
+
+Figure 3: Fraction of infected plants comparing untreated spread with an
+insecticide spray on day 30 (dashed vertical line) that removes 90% of
+aphids.
+
+```@raw html
+</div>
+```
 
 The spray buys about two weeks: the aphids flying in from outside the
 field restore the population, and with it the spread.
@@ -268,7 +303,18 @@ histogram(untreated.u; bins=0:0.025:0.6, alpha=0.6, label="untreated",
 histogram!(treated.u; bins=0:0.025:0.6, alpha=0.6, label="sprayed on day 30")
 ```
 
-![](13_agents_jl_files/figure-commonmark/cell-13-output-1.svg)
+```@raw html
+<div id="fig-agents-ensemble-hist">
+```
+
+![Overlapping histograms of final day-60 infection fraction showing the sprayed distribution shifted substantially lower than the untreated distribution.](13_agents_jl_files/figure-commonmark/fig-agents-ensemble-hist-output-1.svg)
+
+Figure 4: Distribution of fraction of plants infected at day 60 across
+40 stochastic replicates comparing untreated fields with spraying on day 30.
+
+```@raw html
+</div>
+```
 
 ## Agents on a network
 
@@ -343,7 +389,19 @@ plot(draw(alone; title="blight alone"), draw(traded; title="with three traders")
      layout=(1, 2), size=(800, 400))
 ```
 
-![](13_agents_jl_files/figure-commonmark/cell-16-output-1.svg)
+```@raw html
+<div id="fig-agents-traders-network">
+```
+
+![Two side-by-side network graphs of grey road edges connecting farm nodes: few dark red infected nodes under blight alone on the left, versus widespread dark red infected nodes across distant clusters when three traders move on the right.](13_agents_jl_files/figure-commonmark/fig-agents-traders-network-output-1.svg)
+
+Figure 5: Blight spread on a road network of farms after 30 steps: local
+road spread alone (left) versus spread with three mobile trader agents
+(right; pale green healthy, dark red infected).
+
+```@raw html
+</div>
+```
 
 Over 40 seasons each, the fraction of fields blighted at day 30:
 

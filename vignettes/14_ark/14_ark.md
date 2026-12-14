@@ -143,7 +143,15 @@ plot([plot(sol; snapshot=i, c=[:palegreen, :orange, :darkred], clims=(0, 2),
      layout=(1, 4), size=(950, 270))
 ```
 
-![](14_ark_files/figure-commonmark/cell-6-output-1.svg)
+<div id="fig-ark-aphids-snapshots">
+
+![Four sequential spatial snapshots showing infection expanding from initial foci into scattered satellite clusters across the field over 90 days.](14_ark_files/figure-commonmark/fig-ark-aphids-snapshots-output-1.svg)
+
+Figure 1: Coupled crop lattice and Ark.jl ECS aphid vectors at days 0,
+30, 60, and 90 (pale green healthy, orange latent, dark red
+symptomatic).
+
+</div>
 
 This is the same model as the Agents.jl version, but the two draw their
 random numbers in a different order (here all emigrants are chosen
@@ -241,14 +249,29 @@ plot!(rogued.t, infected(rogued); label="infected, scouted and rogued", lw=2)
 plot!(rogued.t, removed(rogued); label="rogued", lw=2, ls=:dash)
 ```
 
-![](14_ark_files/figure-commonmark/cell-11-output-1.svg)
+<div id="fig-ark-roguing-curves">
+
+![Three-line time-series plot showing lower active infection in the scouted and rogued run than in the untreated run, accompanied by a rising dashed curve of cumulative rogued plants.](14_ark_files/figure-commonmark/fig-ark-roguing-curves-output-1.svg)
+
+Figure 2: Fraction of infected plants over 90 days comparing untreated
+fields with scouted and rogued fields, alongside the cumulative fraction
+of rogued plants (dashed).
+
+</div>
 
 ``` julia
 plot(rogued; snapshot=length(rogued.t), c=[:palegreen, :orange, :darkred, :white],
      clims=(0, 3), colorbar=false, title="day 90, scouted and rogued", size=(400, 380))
 ```
 
-![](14_ark_files/figure-commonmark/cell-12-output-1.svg)
+<div id="fig-ark-roguing-map">
+
+![Square field snapshot at day 90 showing white patches where symptomatic plants were rogued alongside remaining healthy green and scattered infected orange and red cells.](14_ark_files/figure-commonmark/fig-ark-roguing-map-output-1.svg)
+
+Figure 3: Spatial state of the scouted and rogued field at day 90 (pale
+green healthy, orange latent, dark red symptomatic, white rogued gaps).
+
+</div>
 
 At day 90:
 
@@ -326,11 +349,11 @@ ms_per_step(b) = 1000 * minimum(@elapsed(solve(life; backend=b, save_everystep=f
 ```
 
     5-element Vector{Pair{String, Float64}}:
-            "ArrayBackend()" => 0.118
-      "AgentsBackend(:grid)" => 0.091
-     "AgentsBackend(:cells)" => 0.492
-         "ArkBackend(:grid)" => 0.148
-        "ArkBackend(:cells)" => 0.298
+            "ArrayBackend()" => 0.15
+      "AgentsBackend(:grid)" => 0.155
+     "AgentsBackend(:cells)" => 0.348
+         "ArkBackend(:grid)" => 0.154
+        "ArkBackend(:cells)" => 0.244
 
 In `:grid` mode the agent backends cost nothing over `ArrayBackend`. In
 `:cells` mode each step also gathers the cells into an array and

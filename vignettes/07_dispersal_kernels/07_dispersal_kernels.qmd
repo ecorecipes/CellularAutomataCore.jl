@@ -39,6 +39,9 @@ Every kernel assigns a weight to each offset within its radius; `kernel_weights`
 lists them, normalised to sum to one. Distances are in cell widths.
 
 ```{julia}
+#| label: fig-kernel-shapes
+#| fig-cap: "Two-dimensional spatial weight footprints of six dispersal kernels: Gaussian(σ = 3), Exponential(2), PowerLaw(α = 2), Uniform(6), eastward AnisotropicKernel, and Lenia shell."
+#| fig-alt: "Two-by-three grid of viridis heatmaps showing isotropic peaks for Gaussian, Exponential, and PowerLaw kernels, a flat disk for Uniform, an eastward-shifted oval for wind, and a concentric ring for Lenia."
 function kernel_image(k; r=12)
     offsets, weights = kernel_weights(k, Torus(2r + 1, 2r + 1))
     m = zeros(2r + 1, 2r + 1)
@@ -62,6 +65,9 @@ On a log scale the tails differ by orders of magnitude: the power law keeps
 far more weight at long range.
 
 ```{julia}
+#| label: fig-kernel-tails
+#| fig-cap: "Radial decay of relative kernel weight on a logarithmic scale from distance 0 to 12 for Gaussian, Exponential, and PowerLaw kernels."
+#| fig-alt: "Log-linear plot of relative weight versus distance showing Gaussian decaying steepest, Exponential linearly, and PowerLaw retaining orders of magnitude more weight in the tail."
 d = 0:12
 plt = plot(; yscale=:log10, xlabel="distance", ylabel="weight (relative to d = 0)",
            size=(600, 350))
@@ -84,6 +90,9 @@ probability $1 - e^{-\beta P}$, where $P$ is the kernel-weighted density of
 infected cells around it. Infected cells stay infected.
 
 ```{julia}
+#| label: fig-invasion-fronts
+#| fig-cap: "Spatial invasion fronts at t = 60 on a 151 × 151 torus under Gaussian, power-law, and north-east wind-driven anisotropic dispersal kernels."
+#| fig-alt: "Three 151 by 151 binary snapshots comparing a compact circular front under Gaussian dispersal, scattered long-range satellite foci under the power-law kernel, and a north-east-skewed oval under anisotropic wind dispersal."
 invasion = LocalRule() do cell, nbrs, ctx
     cell == 1 && return cell
     return bernoulli(ctx, 1 - exp(-ctx.p.β * field(ctx, :P))) ? one(cell) : cell
@@ -112,6 +121,9 @@ infected grows steadily under the thin-tailed kernels and accelerates under the
 power law:
 
 ```{julia}
+#| label: fig-invasion-curves
+#| fig-cap: "Number of infected cells on a log scale over 60 steps under Gaussian, power-law, and north-east wind dispersal kernels."
+#| fig-alt: "Log-scale line plot of infected cell count versus time showing accelerating growth under the fat-tailed power-law kernel compared with steadier expansion under Gaussian and wind-shifted Gaussian kernels."
 plt = plot(; xlabel="t", ylabel="infected cells", yscale=:log10, size=(600, 350))
 for (name, k) in fronts
     sol = solve(CAProblem(invasion, u0, 60, (β=0.4,); seed=1,
@@ -128,6 +140,9 @@ an infected von Neumann neighbour (contact spread) or wind-borne spores, with
 separate rates:
 
 ```{julia}
+#| label: fig-two-route-spread
+#| fig-cap: "Combined nearest-neighbour contact and eastward airborne spore dispersal on a 151 × 151 torus at t = 0, 25, and 50."
+#| fig-alt: "Three sequential binary snapshots showing a dense core expanding by contact alongside downwind satellite clusters seeded to the east by airborne spores."
 two_routes = LocalRule(VonNeumann(1)) do cell, nbrs, ctx
     cell == 1 && return cell
     contact = count(==(1), nbrs)
